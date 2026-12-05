@@ -19,6 +19,20 @@
 | Rates & data | All statutory rates editable by owners only; activity log of every change; JSON backup and restore; reset to demo data | Owners |
 | Roles | Switcher for Owner / Office / Supervisor; each sees only their modules | All |
 
+## Usability review, 5 Dec 2026 (fixed)
+
+| Problem found | Fix |
+| --- | --- |
+| No starting point for a first-time user | "Getting started" guide on the dashboard: 6 tasks that tick off as they are done; can be hidden and brought back from the menu |
+| Users could assume Aditya's entries are visible to Vivek | Guide and menu both say data is saved only in this browser |
+| Attendance buttons showed only codes (P/H/A/L/WO) | Full words on desktop (Present, Half day, Absent, Leave, Off); codes with a legend on phones |
+| "Mark all present" overwrote people already marked absent | Now "Mark the rest present": fills only unmarked workers |
+| Leaving attendance silently dropped unsaved marks | Warning before leaving or switching date/site; "unsaved changes" shown beside a sticky Save button |
+| Overtime could be entered for absent workers | Overtime box enabled only for present workers |
+| Bill steps all looked alike, so the next action was unclear | Done steps in green with dates, one orange "Next:" button, later steps greyed; says when documents must be ticked first |
+| Payroll Draft vs Lock unexplained; "n.a." in ESI column | One-line explanation of each state; "not covered" with reason; glossary of PF, ESI, PT |
+| Vague dashboard title | "Today at Coat-Tech" |
+
 ## Pending (not in the pilot)
 
 | Item | Why it matters | Planned phase |

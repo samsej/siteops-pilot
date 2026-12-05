@@ -86,9 +86,16 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .slip{border:1px solid var(--line);border-radius:12px;padding:16px}.slip table{font-size:14px}
 textarea.out{width:100%;min-height:200px;font:13px ui-monospace,monospace}
 .menu-btn{display:none}
+.sh{display:none}
+.guide{border:2px solid var(--acc)}.guide ol{margin:8px 0 0;padding-left:0;list-style:none;display:grid;gap:8px}
+.guide li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.guide li.done{opacity:.65}.guide .tick{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;background:var(--line);flex:none}
+.guide li.done .tick{background:var(--good);color:#fff}.guide li a{margin-left:auto;font-weight:600}
+.savebar{position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px;border-top:1px solid var(--line);margin-top:10px}
+.rail .gl{color:#F08A4B;font-weight:600}
 @media (max-width:860px){.app{grid-template-columns:1fr}.rail{position:fixed;inset:0 auto 0 0;width:250px;transform:translateX(-100%);transition:transform .2s;z-index:30}
 .rail.open{transform:none}.menu-btn{display:inline-flex}}
-@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-size:12px}.stack td:empty{display:none}}
+@media (max-width:600px){.lg{display:none}.sh{display:inline}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-size:12px}.stack td:empty{display:none}}
 @media print{.rail,.top,.noprint,.toast{display:none!important}.ov{position:static;display:block;background:none;padding:0}.ov:not(.show){display:none}.ov.show~*{display:none}body>.app{display:none}.dlg{box-shadow:none;width:100%}}
 </style>
 <div class="app">
@@ -98,7 +105,7 @@ textarea.out{width:100%;min-height:200px;font:13px ui-monospace,monospace}
     <div id="nav"></div>
     <div class="role"><label style="color:#9FB0BB">Viewing as
       <select id="role"><option value="owner">Owner (Aditya / Vivek)</option><option value="office">Office / accounts</option><option value="sup">Site supervisor</option></select></label>
-      <p style="margin:10px 0 0;font-size:11.5px;line-height:1.4">© 2026 SamSej. Confidential pilot. Not for copying or redistribution.</p></div>
+      <p style="margin:10px 0 0;font-size:11.5px;line-height:1.4;color:#C9D3D9">Pilot data is saved in this browser only.</p><p style="margin:6px 0 0;font-size:11.5px;line-height:1.4">© 2026 SamSej. Confidential pilot. Not for copying or redistribution.</p></div>
   </nav>
   <main id="main"><p>Loading SiteOps…</p></main>
 </div>
@@ -155,9 +162,9 @@ function seed(){
     {id:'b3',no:'CT/24-25/104',site:'s1',date:dA(prev,28),amount:560000,rel:70,verifiedOn:'',firstPaidOn:'',docs:[{n:'Photo evidence pack',d:true},{n:'Client POC sign-off',d:false}],certOn:'',retDays:30,retPaidOn:''}];
   s.runs[prev2]={status:'locked',lockedOn:dA(addM(prev2,1),5),by:'Office / accounts'};
   s.log.push({t:new Date().toISOString(),who:'System',what:'Demo data loaded'});
-  return s;
+  s.tour={};return s;
 }
-function load(){try{const x=localStorage.getItem(KEY);if(x){S=JSON.parse(x);return}}catch(e){store=false}S=seed();
+function load(){try{const x=localStorage.getItem(KEY);if(x){S=JSON.parse(x);S.tour=S.tour||{};return}}catch(e){store=false}S=seed();
   // lock older run snapshot after seed
   const ym=Object.keys(S.runs)[0];if(ym){S.runs[ym].lines=calc(ym);postRecoveries(ym,S.runs[ym].lines)}save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){store=false}}
@@ -168,7 +175,7 @@ const wk=id=>S.workers.find(w=>w.id===id);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
 function modal(html){$('#dlg').innerHTML=html;$('#ov').classList.add('show');const f=$('#dlg').querySelector('input,select,button');f&&f.focus()}
 function close(){$('#ov').classList.remove('show')}
-function ask(msg,ok,label='Confirm'){modal(`<h2>Please confirm</h2><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button data-x>Cancel</button><button class="pri" id="yes">${esc(label)}</button></div>`);$('#yes').onclick=()=>{close();ok()}}
+function ask(msg,ok,label='Confirm',no){modal(`<h2>Please confirm</h2><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button data-x id="no">Cancel</button><button class="pri" id="yes">${esc(label)}</button></div>`);$('#yes').onclick=()=>{close();ok()};if(no)$('#no').onclick=()=>{close();no()}}
 
 /* ---------- payroll engine ---------- */
 function monthAtt(ym,wid){const n=dim(ym);const c={P:0,H:0,A:0,L:0,WO:0,ot:0,un:0,sites:{}};
@@ -204,9 +211,10 @@ const PAGES=[['dashboard','Dashboard',['owner','office']],['attendance','Mark at
  ['workers','Workers',['owner','office']],['sites','Sites & cost centres',['owner','office']],['setup','Rates & data',['owner','office']]];
 function allowed(p){const e=PAGES.find(x=>x[0]===p);return e&&e[2].includes(role)}
 function route(){let p=(location.hash||'').slice(1);if(!allowed(p))p=role==='sup'?'attendance':'dashboard';
+  if(VIEWS.attendance.dirty&&p!=='attendance'){ask('You have attendance marks that are not saved yet. Leave this page and lose them?',()=>{VIEWS.attendance.dirty=false;route()},'Leave without saving',()=>history.replaceState(null,'','#attendance'));return}
   $('#nav').innerHTML=PAGES.filter(x=>x[2].includes(role)).map(x=>{let b='';if(x[0]==='advances'){const k=S.adv.filter(a=>advOut(a)>0&&days(a.date,TODAY)>30&&a.kind==='site').length;if(k)b=`<span class="badge">${k}</span>`}
     if(x[0]==='payroll'){const pm=addM(TODAY.slice(0,7),-1);if(!(S.runs[pm]&&S.runs[pm].status==='locked'))b='<span class="badge">due</span>'}
-    return `<a href="#${x[0]}" class="${x[0]===p?'on':''}">${x[1]}${b}</a>`}).join('');
+    return `<a href="#${x[0]}" class="${x[0]===p?'on':''}">${x[1]}${b}</a>`}).join('')+(role!=='sup'&&S.guideHidden?'<a href="#dashboard" class="gl" id="showG">Getting started guide</a>':'');const sg=$('#showG');sg&&(sg.onclick=()=>{S.guideHidden=false;save()});
   $('#rail').classList.remove('open');(VIEWS[p])();window.scrollTo(0,0)}
 function head(t,sub,extra=''){return `<div class="top"><div><button class="menu-btn ghost sm noprint" id="menu" aria-label="Open menu">☰ Menu</button><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${extra}<span class="demo">Pilot · demo data</span></div></div>`}
 
@@ -225,7 +233,7 @@ VIEWS.dashboard=()=>{const act=S.workers.filter(w=>w.active);const tm=TODAY.slic
   stale.forEach(a=>alerts.push(`Advance to <b>${esc(a.to)}</b>: ${inr(advOut(a))} unsettled for ${days(a.date,TODAY)} days. <a href="#advances">Review</a>`));
   retDue.forEach(b=>{const due=ymd(new Date(parse(b.certOn).getTime()+b.retDays*864e5));alerts.push(`Retention ${inr(b.amount*(100-b.rel)/100)} on bill ${esc(b.no)} due ${dNice(due)} (green certificate received). <a href="#bills">Track</a>`)});
   S.bills.filter(b=>!b.certOn&&b.firstPaidOn).forEach(b=>{const k=b.docs.filter(d=>!d.d).length;if(k)alerts.push(`Bill ${esc(b.no)}: ${k} compliance document${k>1?'s':''} pending, so ${inr(b.amount*(100-b.rel)/100)} stays held. <a href="#bills">Upload status</a>`)});
-  $('#main').innerHTML=head('Good to see you',`${dNice(TODAY)} · ${S.sites.length} sites · ${act.length} active workers`)+
+  $('#main').innerHTML=head('Today at Coat-Tech',`${dNice(TODAY)} · ${S.sites.length} sites · ${act.length} active workers`)+guide()+
   `<div class="grid">
    <div class="kpi"><span>On site today</span><b>${totPres} / ${act.length}</b><small>${totMarked} marked so far</small></div>
    <div class="kpi ${run&&run.status==='locked'?'':'warn'}"><span>${monName(pm)} payroll</span><b>${inr(pmNet)}</b><small>net pay · ${run&&run.status==='locked'?'locked':'draft, due '+dNice(dueDate)}</small></div>
@@ -235,7 +243,14 @@ VIEWS.dashboard=()=>{const act=S.workers.filter(w=>w.active);const tm=TODAY.slic
   <div class="card"><h2>Needs attention</h2>${alerts.length?`<ul class="alerts">${alerts.map(a=>`<li>${a}</li>`).join('')}</ul>`:'<p class="muted">All clear.</p>'}</div>
   <div class="card"><h2>Today by site</h2><div class="scroll"><table class="stack"><thead><tr><th>Site</th><th>Client</th><th>Cost centre</th><th class="n">Present</th><th>Coverage</th></tr></thead><tbody>
    ${todayRows.map(r=>`<tr><td>${esc(r.s.name)}</td><td>${esc(r.s.client)}</td><td>${esc(ccName(r.s.cc))}</td><td class="n">${r.pres} / ${r.ws}</td><td style="min-width:120px"><div class="bar" title="${r.marked} of ${r.ws} marked"><i style="width:${r.ws?Math.round(r.marked/r.ws*100):0}%"></i></div></td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><h2>${monName(pm)} labour cost by cost centre</h2>${ccTable(pmLines)}</div>`};
+  <div class="card"><h2>${monName(pm)} labour cost by cost centre</h2>${ccTable(pmLines)}</div>`;
+  const hg=$('#hideG');hg&&(hg.onclick=()=>{S.guideHidden=true;save();route()})};
+function guide(){if(S.guideHidden)return '';const pm=addM(TODAY.slice(0,7),-1);const t=S.tour;
+  const T=[[Object.keys(S.att).some(k=>k.startsWith(TODAY)),'Mark today’s attendance for one site','attendance'],[t.slip,'Open last month’s payroll and view a payslip','payroll'],[S.runs[pm]&&S.runs[pm].status==='locked','Approve and lock last month’s payroll','payroll'],
+   [t.adv,'Issue an advance, then log an expense against it','advances'],[t.bill,'Move a client bill one step forward','bills'],[t.role,'Switch “Viewing as” (bottom left) to Site supervisor to see their screen','']];const n=T.filter(x=>x[0]).length;
+  return `<div class="card guide"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Getting started: try these ${T.length} things (${n} of ${T.length} done)</h2><button class="sm ghost" id="hideG">Hide guide</button></div>
+  <p class="note" style="color:var(--ink)">Everything here is demo data, so click freely. Changes are saved <b>only in this browser on this device</b>: others won’t see them. To start over, use <a href="#setup">Rates & data → Reset to demo data</a>.</p>
+  <ol>${T.map((x,i)=>`<li class="${x[0]?'done':''}"><span class="tick">${x[0]?'✓':i+1}</span><span>${x[1]}</span>${x[2]&&!x[0]?`<a href="#${x[2]}">Go →</a>`:''}</li>`).join('')}</ol></div>`}
 function ccTable(lines){const by={};lines.forEach(l=>Object.entries(l.alloc).forEach(([sid,v])=>{const s=site(sid);by[s.cc]=by[s.cc]||{v:0,sites:{}};by[s.cc].v+=v;by[s.cc].sites[s.name]=(by[s.cc].sites[s.name]||0)+v}));
   const tot=Object.values(by).reduce((t,x)=>t+x.v,0);
   return `<div class="scroll"><table><thead><tr><th>Cost centre / site</th><th class="n">Employer cost</th><th class="n">Share</th></tr></thead><tbody>${S.cc.map(c=>{const x=by[c.id];if(!x)return `<tr><td><b>${esc(c.name)}</b></td><td class="n">₹0</td><td class="n">0%</td></tr>`;
@@ -247,24 +262,25 @@ VIEWS.attendance=()=>{const d=VIEWS.attendance.d||TODAY,sid=VIEWS.attendance.s||
   const draft={};ws.forEach(w=>{const a=S.att[d+'|'+w.id];draft[w.id]=a?{...a}:{s:'',site:sid,ot:0}});VIEWS.attendance.draft=draft;
   $('#main').innerHTML=head('Mark attendance','Supervisor marks the crew once a day. Saved entries flow straight into payroll and site cost.')+
   `<div class="card noprint"><div class="row"><label>Date<input type="date" id="ad" value="${d}" max="${TODAY}"></label><label>Site<select id="as">${S.sites.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
-   <button id="allP" ${locked?'disabled':''}>Mark all present</button><button id="addW" class="ghost" ${locked?'disabled':''}>+ Worker from another site</button></div>
+   <button id="allP" ${locked?'disabled':''}>Mark the rest present</button><button id="addW" class="ghost" ${locked?'disabled':''}>+ Worker from another site</button></div>
    ${locked?`<p class="note"><span class="pill p-warn">Locked</span> ${monName(ymOf(d))} payroll is locked, so attendance for this date cannot change. Unlock payroll first if a correction is needed.</p>`:''}</div>
-  <div class="card"><div class="scroll"><table class="stack" id="attT"><thead><tr><th>Worker</th><th>Role</th><th>Status</th><th>OT hours</th></tr></thead><tbody>
+  <div class="card"><div class="scroll"><table class="stack" id="attT"><thead><tr><th>Worker</th><th>Role</th><th>Status</th><th>Overtime hours</th></tr></thead><tbody>
    ${ws.map(w=>`<tr><td><b>${esc(w.name)}</b><br><span class="muted">${esc(w.code)}${w.site!==sid?' · deputed from '+esc(site(w.site).name):''}</span></td><td>${esc(w.role)}</td>
-    <td><div class="seg" data-w="${w.id}">${['P','H','A','L','WO'].map(k=>`<button type="button" data-s="${k}" class="${draft[w.id].s===k?'on':''}" ${locked?'disabled':''} title="${{P:'Present',H:'Half day',A:'Absent',L:'Paid leave',WO:'Weekly off'}[k]}">${k}</button>`).join('')}</div></td>
-    <td><input type="number" min="0" max="8" step="0.5" value="${draft[w.id].ot||0}" data-ot="${w.id}" style="width:90px" ${locked?'disabled':''} aria-label="Overtime hours for ${esc(w.name)}"></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No workers assigned to this site.</td></tr>'}
+    <td><div class="seg" data-w="${w.id}">${['P','H','A','L','WO'].map(k=>`<button type="button" data-s="${k}" class="${draft[w.id].s===k?'on':''}" ${locked?'disabled':''} title="${{P:'Present',H:'Half day',A:'Absent',L:'Paid leave',WO:'Weekly off'}[k]}"><span class="lg">${{P:'Present',H:'Half day',A:'Absent',L:'Leave',WO:'Off'}[k]}</span><span class="sh">${k}</span></button>`).join('')}</div></td>
+    <td><input type="number" min="0" max="8" step="0.5" value="${draft[w.id].ot||0}" data-ot="${w.id}" style="width:90px" ${locked||draft[w.id].s!=='P'?'disabled':''} title="Overtime applies to present workers only" aria-label="Overtime hours for ${esc(w.name)}"></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No workers assigned to this site.</td></tr>'}
    </tbody></table></div>
-   <div class="row" style="justify-content:space-between;margin-top:14px"><p class="note" id="attSum"></p><button class="pri" id="saveAtt" ${locked?'disabled':''}>Save attendance</button></div>
-   <p class="note">P present · H half day · A absent · L paid leave · WO weekly off. In the full product supervisors mark from the phone with GPS and selfie; the pilot uses this web screen.</p></div>`;
-  const sum=()=>{const v=Object.values(draft);$('#attSum').textContent=`${v.filter(x=>x.s==='P').length} present · ${v.filter(x=>x.s==='H').length} half · ${v.filter(x=>x.s==='A').length} absent · ${v.filter(x=>!x.s).length} not marked`};sum();
-  $('#ad').onchange=e=>{VIEWS.attendance.d=e.target.value>TODAY?TODAY:e.target.value;VIEWS.attendance()};$('#as').onchange=e=>{VIEWS.attendance.s=e.target.value;VIEWS.attendance()};
-  $('#attT').onclick=e=>{const b=e.target.closest('.seg button');if(!b||b.disabled)return;const wid=b.parentElement.dataset.w;draft[wid].s=b.dataset.s;draft[wid].site=sid;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));sum()};
-  $('#attT').oninput=e=>{if(e.target.dataset.ot)draft[e.target.dataset.ot].ot=Math.max(0,Math.min(8,Number(e.target.value)||0))};
-  $('#allP').onclick=()=>{Object.values(draft).forEach(x=>{if(!x.s||x.s==='A')x.s='P';x.site=sid});VIEWS.attendance.redraw(draft)};
+   <div class="row savebar" style="justify-content:space-between"><p class="note" id="attSum" style="margin:0"></p><button class="pri" id="saveAtt" ${locked?'disabled':''}>Save attendance for ${dNice(d)}</button></div>
+   <p class="note">On phones the buttons show P present · H half day · A absent · L paid leave · WO weekly off. Overtime hours can be entered for present workers only. In the full product supervisors mark from the phone with GPS and selfie; the pilot uses this web screen.</p></div>`;
+  VIEWS.attendance.dirty=false;const sum=()=>{const v=Object.values(draft);$('#attSum').textContent=`${v.filter(x=>x.s==='P').length} present · ${v.filter(x=>x.s==='H').length} half · ${v.filter(x=>x.s==='A').length} absent · ${v.filter(x=>!x.s).length} not marked`+(VIEWS.attendance.dirty?' · unsaved changes':'')};sum();
+  const guardThen=fn=>{if(VIEWS.attendance.dirty)ask('Your marks for this date and site are not saved yet. Switch and lose them?',()=>{VIEWS.attendance.dirty=false;fn()},'Switch without saving',()=>VIEWS.attendance());else fn()};
+  $('#ad').onchange=e=>{const v=e.target.value;guardThen(()=>{VIEWS.attendance.d=!v||v>TODAY?TODAY:v;VIEWS.attendance()})};$('#as').onchange=e=>{const v=e.target.value;guardThen(()=>{VIEWS.attendance.s=v;VIEWS.attendance()})};
+  $('#attT').onclick=e=>{const b=e.target.closest('.seg button');if(!b||b.disabled)return;const wid=b.parentElement.dataset.w;draft[wid].s=b.dataset.s;draft[wid].site=sid;VIEWS.attendance.dirty=true;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const ot=document.querySelector(`[data-ot="${wid}"]`);if(ot){ot.disabled=b.dataset.s!=='P';if(ot.disabled){ot.value=0;draft[wid].ot=0}}sum()};
+  $('#attT').oninput=e=>{if(e.target.dataset.ot){draft[e.target.dataset.ot].ot=Math.max(0,Math.min(8,Number(e.target.value)||0));VIEWS.attendance.dirty=true;sum()}};
+  $('#allP').onclick=()=>{let k=0;Object.entries(draft).forEach(([wid,x])=>{if(!x.s){x.s='P';x.site=sid;k++;const ot=document.querySelector(`[data-ot="${wid}"]`);ot&&(ot.disabled=false)}});if(k)VIEWS.attendance.dirty=true;VIEWS.attendance.redraw(draft);sum();toast(k?`${k} marked present. Change anyone who was absent, then Save.`:'Everyone is already marked')};
   $('#addW').onclick=()=>{const others=S.workers.filter(w=>w.active&&!draft[w.id]);modal(`<h2>Add a worker to ${esc(site(sid).name)} for ${dNice(d)}</h2><form id="f"><label class="full">Worker<select name="w">${others.map(w=>`<option value="${w.id}">${esc(w.name)} · ${esc(w.role)} · ${esc(site(w.site).name)}</option>`).join('')}</select></label><div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Add</button></div></form>`);
     $('#f').onsubmit=ev=>{ev.preventDefault();const wid=new FormData(ev.target).get('w');if(!wid)return;close();S.att[d+'|'+wid]=S.att[d+'|'+wid]||{s:'P',site:sid,ot:0};S.att[d+'|'+wid].site=sid;S.att[d+'|'+wid].s=S.att[d+'|'+wid].s||'P';save();log(`Deputed ${wk(wid).name} to ${site(sid).name} on ${d}`);VIEWS.attendance()}};
   $('#saveAtt').onclick=()=>{const v=Object.entries(draft).filter(([,x])=>x.s);if(!v.length){toast('Mark at least one worker first');return}
-    v.forEach(([wid,x])=>S.att[d+'|'+wid]={s:x.s,site:x.site||sid,ot:x.s==='P'?Number(x.ot)||0:0});save();log(`Saved attendance for ${site(sid).name} on ${d} (${v.length} workers)`);toast(`Saved ${v.length} entries for ${dNice(d)}`);route()}};
+    v.forEach(([wid,x])=>S.att[d+'|'+wid]={s:x.s,site:x.site||sid,ot:x.s==='P'?Number(x.ot)||0:0});VIEWS.attendance.dirty=false;save();log(`Saved attendance for ${site(sid).name} on ${d} (${v.length} workers)`);toast(`Saved ${v.length} entries for ${dNice(d)}`);route()}};
 VIEWS.attendance.redraw=draft=>{document.querySelectorAll('#attT .seg').forEach(g=>{const x=draft[g.dataset.w];g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===x.s))});const v=Object.values(draft);$('#attSum').textContent=`${v.filter(x=>x.s==='P').length} present · ${v.filter(x=>x.s==='H').length} half · ${v.filter(x=>x.s==='A').length} absent · ${v.filter(x=>!x.s).length} not marked`};
 
 VIEWS.register=()=>{const ym=VIEWS.register.m||TODAY.slice(0,7),sid=VIEWS.register.s||'all';const n=dim(ym);
@@ -283,13 +299,14 @@ VIEWS.payroll=()=>{const ym=VIEWS.payroll.m||addM(TODAY.slice(0,7),-1);const run
   `<div class="card noprint"><div class="row" style="justify-content:space-between"><div class="row"><label>Month<input type="month" id="pm" value="${ym}" max="${TODAY.slice(0,7)}"></label>
    <span class="pill ${locked?'p-good':'p-warn'}" style="margin-bottom:10px">${locked?'Locked '+dNice(run.lockedOn)+' by '+esc(run.by):'Draft, recalculates from attendance'}</span></div>
    <div class="row">${locked?`<button id="unlock" ${canEdit&&role==='owner'?'':'disabled title="Only an owner can unlock"'}>Unlock</button>`:`<button class="pri" id="lock" ${canEdit&&!future?'':'disabled'}>Approve & lock payroll</button>`}</div></div>
+   <p class="note">${locked?'Locked: figures and this month’s attendance are frozen; advance recoveries have been posted. An owner can unlock to correct.':'Draft: figures update whenever attendance changes. When the month is final, Approve & lock — this freezes attendance and posts advance recoveries.'}</p>
    ${!locked&&un?`<p class="note"><span class="pill p-warn">Check</span> ${un} worker-days in this month have no attendance and are treated as unpaid. <a href="#register">Open register</a></p>`:''}</div>
   <div class="grid"><div class="kpi"><span>Workers paid</span><b>${L.length}</b></div><div class="kpi"><span>Gross wages</span><b>${inr(T('gross'))}</b><small>incl. OT ${inr(T('otPay'))}</small></div>
    <div class="kpi"><span>Net pay to bank</span><b>${inr(T('net'))}</b><small>after PF, ESI, PT, advances</small></div><div class="kpi"><span>Total employer cost</span><b>${inr(T('erCost'))}</b><small>PF ${inr(T('erEPF')+T('erEPS')+T('edli')+T('adm'))} · ESI ${inr(T('erESI'))}</small></div></div>
-  <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Worker</th><th class="n">Days</th><th class="n">OT h</th><th class="n">Gross</th><th class="n">PF</th><th class="n">ESI</th><th class="n">PT</th><th class="n">Advance</th><th class="n">Net pay</th><th class="n">Employer cost</th><th></th></tr></thead><tbody>
-  ${L.map((l,i)=>`<tr><td><b>${esc(l.name)}</b><br><span class="muted">${esc(l.code)} · ${esc(l.role)} · ${l.type==='monthly'?inr(l.rate)+'/month':inr(l.rate)+'/day'}</span></td><td class="n">${l.type==='monthly'?l.payDays:l.P+l.H*.5}</td><td class="n">${l.ot}</td><td class="n">${inr(l.gross)}</td><td class="n">${inr(l.eePF)}</td><td class="n">${l.esiOn?inr(l.eeESI):'<span class="muted">n.a.</span>'}</td><td class="n">${inr(l.pt)}</td><td class="n">${l.rec?inr(l.rec):'—'}</td><td class="n"><b>${inr(l.net)}</b></td><td class="n">${inr(l.erCost)}</td><td><button class="sm" data-slip="${i}">Payslip</button></td></tr>`).join('')}
+  <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Worker</th><th class="n">Paid days</th><th class="n">OT hours</th><th class="n">Gross</th><th class="n">PF</th><th class="n">ESI</th><th class="n">PT</th><th class="n">Advance</th><th class="n">Net pay</th><th class="n">Employer cost</th><th></th></tr></thead><tbody>
+  ${L.map((l,i)=>`<tr><td><b>${esc(l.name)}</b><br><span class="muted">${esc(l.code)} · ${esc(l.role)} · ${l.type==='monthly'?inr(l.rate)+'/month':inr(l.rate)+'/day'}</span></td><td class="n">${l.type==='monthly'?l.payDays:l.P+l.H*.5}</td><td class="n">${l.ot}</td><td class="n">${inr(l.gross)}</td><td class="n">${inr(l.eePF)}</td><td class="n">${l.esiOn?inr(l.eeESI):'<span class="muted" title="Not covered: wage above the ESI ceiling">not covered</span>'}</td><td class="n">${inr(l.pt)}</td><td class="n">${l.rec?inr(l.rec):'—'}</td><td class="n"><b>${inr(l.net)}</b></td><td class="n">${inr(l.erCost)}</td><td><button class="sm" data-slip="${i}">Payslip</button></td></tr>`).join('')}
   <tr class="tot"><td>Total</td><td></td><td></td><td class="n">${inr(T('gross'))}</td><td class="n">${inr(T('eePF'))}</td><td class="n">${inr(T('eeESI'))}</td><td class="n">${inr(T('pt'))}</td><td class="n">${inr(T('rec'))}</td><td class="n">${inr(T('net'))}</td><td class="n">${inr(T('erCost'))}</td><td></td></tr></tbody></table></div>
-  <p class="note">Rates in use: PF ${S.settings.pfEE}% employee / ${S.settings.pfER}% employer on Basic+DA up to ${inr(S.settings.pfCeil)}; ESI ${S.settings.esiEE}% / ${S.settings.esiER}% when gross ≤ ${inr(S.settings.esiCeil)}; OT at ${S.settings.otMult}×. Change them in <a href="#setup">Rates & data</a>. Confirm with your CA before live use.</p></div>
+  <p class="note">PF = provident fund, ESI = state insurance (only for wages up to the ceiling), PT = professional tax, Advance = salary-advance recovery. Rates in use: PF ${S.settings.pfEE}% employee / ${S.settings.pfER}% employer on Basic+DA up to ${inr(S.settings.pfCeil)}; ESI ${S.settings.esiEE}% / ${S.settings.esiER}% when gross ≤ ${inr(S.settings.esiCeil)}; OT at ${S.settings.otMult}×. Change them in <a href="#setup">Rates & data</a>. Confirm with your CA before live use.</p></div>
   <div class="card"><h2>Employer cost by project and cost centre</h2>${ccTable(L)}</div>`;
   $('#pm').onchange=e=>{VIEWS.payroll.m=e.target.value||ym;route()};
   const lk=$('#lock');lk&&(lk.onclick=()=>ask(`Lock ${monName(ym)} payroll for ${L.length} workers, net ${inr(T('net'))}? Attendance for the month will be frozen and advance recoveries posted.`,()=>{S.runs[ym]={status:'locked',lockedOn:TODAY,by:$('#role').selectedOptions[0].text,lines:L};postRecoveries(ym,L);save();log(`Locked payroll ${monName(ym)}, net ${inr(T('net'))}`);toast('Payroll locked');route()},'Approve & lock'));
@@ -298,7 +315,7 @@ VIEWS.payroll=()=>{const ym=VIEWS.payroll.m||addM(TODAY.slice(0,7),-1);const run
   $('#bank').onclick=()=>exportCSV(`salary-transfer-${ym}.csv`,[['Employee code','Name','Net pay (INR)','Narration'],...L.filter(l=>l.net>0).map(l=>[l.code,l.name,l.net,`Salary ${monName(ym)}`])],'Bank account and IFSC columns are added once worker bank details are captured (pending in pilot).');
   $('#reg').onclick=()=>exportCSV(`wage-register-${ym}.csv`,[['Code','Name','Role','Type','Rate','Present','Half','Absent','Leave','WO','OT h','Earned','OT pay','Gross','PF wage','EE PF','EE ESI','PT','Advance','Net','ER EPF','ER EPS','EDLI','PF admin','ER ESI','Employer cost'],...L.map(l=>[l.code,l.name,l.role,l.type,l.rate,l.P,l.H,l.A,l.L,l.WO,l.ot,l.earned,l.otPay,l.gross,l.pfW,l.eePF,l.eeESI,l.pt,l.rec,l.net,l.erEPF,l.erEPS,l.edli,l.adm,l.erESI,l.erCost])]);
   $('#pfesi').onclick=()=>exportCSV(`pf-esi-${ym}.csv`,[['Code','Name','PF wage','EE PF 12%','ER EPF','ER EPS 8.33%','EDLI','PF admin','ESI applicable','Gross','EE ESI','ER ESI'],...L.map(l=>[l.code,l.name,l.pfW,l.eePF,l.erEPF,l.erEPS,l.edli,l.adm,l.esiOn?'Yes':'No',l.gross,l.eeESI,l.erESI])],'Upload formats for the EPFO ECR and ESIC portals are pending; this summary carries the figures they need.')};
-function slip(l,ym){const r=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+function slip(l,ym){if(!S.tour.slip){S.tour.slip=true;save()}const r=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
   modal(`<div class="slip"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Payslip · ${monName(ym)}</h2><p class="muted" style="margin:4px 0 0">Coat-Tech Pvt Ltd (pilot) · generated by SiteOps</p></div><span class="demo">Demo data</span></div>
    <p><b>${esc(l.name)}</b> · ${esc(l.code)} · ${esc(l.role)}<br>${l.type==='monthly'?'Monthly '+inr(l.rate):'Daily wage '+inr(l.rate)} · Present ${l.P}, half ${l.H}, leave ${l.L}, off ${l.WO}, absent ${l.A} · OT ${l.ot} h</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"><table><thead><tr><th>Earnings</th><th class="n">₹</th></tr></thead><tbody>${r('Wages earned',inr(l.earned))}${r('Overtime',inr(l.otPay))}<tr class="tot"><td>Gross</td><td class="n">${inr(l.gross)}</td></tr></tbody></table>
@@ -328,12 +345,12 @@ function advForm(){modal(`<h2>Issue an advance</h2><form id="f"><label>Given to<
   <div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Issue advance</button></div></form>`);
   $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const amt=Math.round(Number(v.amt));const w=wk(v.who);const to=w?w.name:v.name.trim();
     if(!to)return $('#er').textContent='Choose a worker or type a name.';if(!(amt>0))return $('#er').textContent='Enter an amount above zero.';if(v.kind==='salary'&&!w)return $('#er').textContent='A salary advance must be given to a worker on payroll.';
-    S.adv.push({id:uid('a'),date:v.date,to,wid:w?w.id:'',site:v.site,amount:amt,kind:v.kind,purpose:v.purpose.trim(),inst:Math.max(0,Math.round(Number(v.inst)||0)),exp:[],rec:[]});save();log(`Issued advance ${inr(amt)} to ${to}`);close();toast('Advance recorded');route()}}
+    S.adv.push({id:uid('a'),date:v.date,to,wid:w?w.id:'',site:v.site,amount:amt,kind:v.kind,purpose:v.purpose.trim(),inst:Math.max(0,Math.round(Number(v.inst)||0)),exp:[],rec:[]});S.tour.advI=true;save();log(`Issued advance ${inr(amt)} to ${to}`);close();toast('Advance recorded');route()}}
 function expForm(id){const a=S.adv.find(x=>x.id===id);modal(`<h2>Log expense against advance to ${esc(a.to)}</h2><p class="muted">Balance available ${inr(advOut(a))}</p><form id="f"><label>Amount (₹)<input name="amt" type="number" min="1" required></label><label>Date<input name="date" type="date" value="${TODAY}" max="${TODAY}" required></label>
   <label>Category<select name="cat">${['Consumables','Paint & material','Tools','Transport','Food & tea','Labour','Other'].map(c=>`<option>${c}</option>`).join('')}</select></label><label>Bill no. / ref<input name="ref" required></label><label class="full">Note<input name="note"></label><p class="err" id="er"></p>
   <div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Save expense</button></div></form>`);
   $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const amt=Math.round(Number(v.amt));if(!(amt>0))return $('#er').textContent='Enter an amount above zero.';if(amt>advOut(a))return $('#er').textContent=`That is more than the balance of ${inr(advOut(a))}.`;
-    a.exp.push({id:uid('e'),date:v.date,amt,cat:v.cat,ref:v.ref.trim(),note:v.note.trim()});save();log(`Expense ${inr(amt)} logged against advance to ${a.to}`);close();toast('Expense saved');route()}}
+    a.exp.push({id:uid('e'),date:v.date,amt,cat:v.cat,ref:v.ref.trim(),note:v.note.trim()});if(S.tour.advI)S.tour.adv=true;save();log(`Expense ${inr(amt)} logged against advance to ${a.to}`);close();toast('Expense saved');route()}}
 function retForm(id){const a=S.adv.find(x=>x.id===id);modal(`<h2>Cash returned by ${esc(a.to)}</h2><form id="f"><label>Amount (₹)<input name="amt" type="number" min="1" value="${advOut(a)}" required></label><label>Date<input name="date" type="date" value="${TODAY}" max="${TODAY}"></label><p class="err" id="er"></p><div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Record</button></div></form>`);
   $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const amt=Math.round(Number(v.amt));if(!(amt>0)||amt>advOut(a))return $('#er').textContent=`Enter between ₹1 and ${inr(advOut(a))}.`;
     a.exp.push({id:uid('e'),date:v.date,amt,cat:'Cash returned',ref:'—',note:'Returned to office'});save();log(`Cash ${inr(amt)} returned by ${a.to}`);close();toast('Recorded');route()}}
@@ -343,16 +360,17 @@ VIEWS.bills=()=>{const held=S.bills.reduce((t,b)=>t+(b.retPaidOn?0:b.amount*(100
   $('#main').innerHTML=head('Client bills & retention','Tracks the 70 / 30 pattern: part paid on verification, the rest held until compliance documents earn a green certificate.','<button class="pri" id="newB">+ New bill</button>')+
   `<div class="grid"><div class="kpi"><span>Bills open</span><b>${S.bills.filter(b=>!b.retPaidOn).length}</b></div><div class="kpi"><span>First tranche awaited</span><b>${inr(S.bills.filter(b=>!b.firstPaidOn).reduce((t,b)=>t+b.amount*b.rel/100,0))}</b></div><div class="kpi warn"><span>Retention held</span><b>${inr(held)}</b></div></div>
   ${S.bills.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{const[st,cl]=billState(b);const ret=b.amount*(100-b.rel)/100;const due=b.certOn?ymd(new Date(parse(b.certOn).getTime()+b.retDays*864e5)):'';
-   const step=(lbl,dt,key,en)=>`<button class="sm ${dt?'':'ghost'}" data-b="${b.id}" data-k="${key}" ${dt||!en?'disabled':''}>${dt?'✓ ':''}${lbl}${dt?' · '+dNice(dt):''}</button>`;const docsDone=b.docs.every(d=>d.d);
+   const docsDone=b.docs.every(d=>d.d);const order=['verifiedOn','firstPaidOn','certOn','retPaidOn'];const nx=order.find(k=>!b[k]);
+   const step=(lbl,dt,key)=>dt?`<span class="pill p-good">✓ ${lbl} · ${dNice(dt)}</span>`:key===nx?(key==='certOn'&&!docsDone?`<span class="pill p-warn">Next: tick every document below, then record the green certificate</span>`:`<button class="sm pri" data-b="${b.id}" data-k="${key}">Next: record ${lbl.toLowerCase()}</button>`):`<span class="pill p-muted">${lbl}</span>`;
    return `<div class="card"><div class="row" style="justify-content:space-between;align-items:start"><div><h2 style="margin-bottom:4px">${esc(b.no)} · ${inr(b.amount)}</h2><p class="muted" style="margin:0">${esc(site(b.site).client)} · ${esc(site(b.site).name)} · raised ${dNice(b.date)}</p></div><span class="pill ${cl}">${st}</span></div>
     <div class="grid" style="margin:12px 0"><div><span class="muted">On verification (${b.rel}%)</span><br><b>${inr(b.amount*b.rel/100)}</b></div><div><span class="muted">Retention (${100-b.rel}%)</span><br><b>${inr(ret)}</b></div><div><span class="muted">Retention due</span><br><b>${due?dNice(due):'after green certificate'}</b></div></div>
-    <div class="steps">${step('Verified by client','verifiedOn'in b&&b.verifiedOn,'verifiedOn',true)}${step(b.rel+'% received',b.firstPaidOn,'firstPaidOn',!!b.verifiedOn)}${step('Green certificate',b.certOn,'certOn',!!b.firstPaidOn&&docsDone)}${step('Retention received',b.retPaidOn,'retPaidOn',!!b.certOn)}</div>
+    <div class="steps" style="align-items:center">${step('Verified by client',b.verifiedOn,'verifiedOn')}<span class="muted">→</span>${step(b.rel+'% received',b.firstPaidOn,'firstPaidOn')}<span class="muted">→</span>${step('Green certificate',b.certOn,'certOn')}<span class="muted">→</span>${step('Retention received',b.retPaidOn,'retPaidOn')}</div>
     <p style="margin:12px 0 4px;font-weight:600">Compliance documents</p><div class="steps">${b.docs.map((d,i)=>`<label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><input type="checkbox" data-doc="${b.id}|${i}" ${d.d?'checked':''} ${b.certOn?'disabled':''} style="min-height:0;width:18px;height:18px"> ${esc(d.n)}</label>`).join('')}</div>
     ${!docsDone&&b.firstPaidOn?'<p class="note">Green certificate can be recorded once every document is ticked.</p>':''}</div>`}).join('')}`;
   $('#newB').onclick=billForm;
   document.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const b=S.bills.find(y=>y.id===x.dataset.b);const k=x.dataset.k;const names={verifiedOn:'client verification',firstPaidOn:`receipt of ${b.rel}%`,certOn:'green certificate',retPaidOn:'retention receipt'};
     modal(`<h2>Record ${names[k]}</h2><p>Bill ${esc(b.no)}</p><form id="f"><label>Date<input type="date" name="d" value="${TODAY}" max="${TODAY}" min="${b.date}" required></label><div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Save</button></div></form>`);
-    $('#f').onsubmit=e=>{e.preventDefault();b[k]=new FormData(e.target).get('d');save();log(`Bill ${b.no}: ${names[k]} on ${b[k]}`);close();toast('Updated');route()}});
+    $('#f').onsubmit=e=>{e.preventDefault();b[k]=new FormData(e.target).get('d');S.tour.bill=true;save();log(`Bill ${b.no}: ${names[k]} on ${b[k]}`);close();toast('Updated');route()}});
   document.querySelectorAll('[data-doc]').forEach(x=>x.onchange=()=>{const[id,i]=x.dataset.doc.split('|');const b=S.bills.find(y=>y.id===id);b.docs[i].d=x.checked;save();log(`Bill ${b.no}: ${b.docs[i].n} ${x.checked?'uploaded':'unticked'}`);route()})};
 function billForm(){modal(`<h2>New client bill</h2><form id="f"><label>Bill no.<input name="no" required></label><label>Site / client<select name="site">${S.sites.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.client)}</option>`).join('')}</select></label>
   <label>Bill date<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label><label>Amount (₹, before GST)<input type="number" name="amt" min="1" required></label><label>Paid on verification (%)<input type="number" name="rel" min="1" max="100" value="70" required></label><label>Retention released after certificate (days)<input type="number" name="rd" min="0" value="30"></label>
@@ -420,7 +438,7 @@ function exportFile(name,text,type,note){let ok=false;try{const u=URL.createObje
 load();
 try{const r=localStorage.getItem(KEY+'-role');if(r)role=r}catch(e){}
 $('#role').value=role;
-$('#role').onchange=e=>{role=e.target.value;try{localStorage.setItem(KEY+'-role',role)}catch(_){}route()};
+$('#role').onchange=e=>{role=e.target.value;if(role==='sup'&&!S.tour.role){S.tour.role=true;save()}try{localStorage.setItem(KEY+'-role',role)}catch(_){}route()};
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-x]'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('click',e=>{if(e.target.closest('#menu'))$('#rail').classList.toggle('open')});
