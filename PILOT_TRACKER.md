@@ -1,72 +1,65 @@
 # SiteOps pilot tracker: Coat-Tech
 
-© 2026 SamSej. Confidential. Pilot status as of 5 Dec 2026.
+© 2026 SamSej. Confidential. Status as of 7 Dec 2026. Live at https://samsej.github.io/siteops-pilot/ (repo `samsej/siteops-pilot`).
 
-**What the pilot is:** a web-only portal covering Coat-Tech's top need, attendance into payroll, plus advances and the 70/30 client retention tracker. It runs with fictional demo data and has no mobile app. It is one HTML file with no server, so it can be hosted on GitHub Pages for free.
+**What the pilot is:** a web portal running on fictional demo data, saved in the user's browser. There is no server and no mobile app. Stakeholders started reviewing on 5 Dec; the modules below were added on 7 Dec while that review was under way.
 
-## Included in the pilot (working and tested)
+## Included (working and tested)
 
-| Area | What works | Who uses it |
+| Area | What works | Roles | Added |
+| --- | --- | --- | --- |
+| Dashboard | Today's headcount, payroll status and due date, labour cost, advances, retention held. Needs-attention list covers payroll, attendance, advances, retention, reports awaiting approval, overdue snags, supplier bill mismatches, sub bills awaiting approval and lost assets. Getting-started guide. | Owner, office | 5 Dec, extended 7 Dec |
+| Attendance | Daily marking by site with overtime; deputation to another site; monthly register; unsaved-change warning; locked months frozen | Owner, office, supervisor | 5 Dec |
+| Payroll | Run from attendance; PF, ESI and PT; PT exemption for women up to ₹25,000; salary-advance recovery; approve and lock; payslips; cost split by site and cost centre | Owner, office | 5 Dec, PT exemption 7 Dec |
+| Payroll files | Bank transfer file with account number and IFSC; EPFO ECR text file; ESIC upload file; Tally journal (XML); wage register; PF & ESI summary | Office | ECR, ESIC, Tally, bank columns 7 Dec |
+| Workers | Mobile number, gender, UAN, ESIC IP number, bank account and IFSC (format-checked); paid-leave balance; "details missing" flag | Owner, office | 7 Dec |
+| Payslip | UAN and leave balance shown; "Send on WhatsApp" | Owner, office | 7 Dec |
+| Advances & expenses | Site and salary advances, expenses with bill photos, cash returned, ageing alerts | All (supervisor logs expenses) | Photos 7 Dec |
+| Client bills & retention | 70/30 steps with a clear next action; compliance document checklist; green certificate; retention due date; photo evidence pack | Owner, office | Photos 7 Dec |
+| Projects & BOQ | BOQ items per site in sq ft or tonne, with rate, paint system and progress from daily reports | Owner, office | 7 Dec |
+| Daily progress | Supervisor reports quantity done per BOQ item, with notes and photos; crew count taken from attendance; office approves or sends back; warns if a quantity runs more than 10% over the BOQ | Owner, office, supervisor | 7 Dec |
+| Snags | Log with photo, assign, set a fix-by date, overdue flag, close with an after-photo | Owner, office, supervisor | 7 Dec |
+| Subcontractors | Labour-only work orders per tonne or sq ft, linked to a BOQ item. Monthly bill pre-filled from approved reports, less retention, TDS 194C (1% / 2%) and advance recovery; approve, mark paid | Owner, office | 7 Dec |
+| Assets & tools | Register with tag and cost; issue to a person and site; return with condition; repair; report lost; full hand-over history | Owner, office, supervisor | 7 Dec |
+| Paint purchasing | One list sent to several stores; side-by-side quotes with the lowest marked; PO (a reason is required if it isn't the lowest); goods received at site; 3-way match of PO, receipt and bill | Owner, office | 7 Dec |
+| Profit & loss | Per site and month, or to date: work done less labour, subcontract, paint, site expenses and head-office share. Net and margin, plus net, cost and rate per sq ft or per tonne | Owner, office | 7 Dec |
+| Quote estimator | Suggested rate from the actual cost per unit of past jobs at a target margin; warns when a proposed rate is below past cost and shows the expected loss | Owner, office | 7 Dec |
+| Client approvals | Client contact view: progress bars, bills with photo evidence, one-click verification, acknowledgement of daily reports; no costs or wages shown | Client contact (demo role) | 7 Dec |
+| Setup | Editable statutory rates (owner only), cost centres, sites, activity log, backup and restore, reset to demo | Owner, office | 5 Dec |
+
+## Pending: needs a decision or account from SamSej / Coat-Tech
+
+| Item | What's needed | Recommendation |
 | --- | --- | --- |
-| Dashboard | On-site-today count, last month's payroll status and due date (5th), month-to-date labour cost, advances outstanding, retention held, a "needs attention" list, today's coverage by site, labour cost by cost centre | Owners, office |
-| Mark attendance | Pick a date and site. Mark each worker P / H / A / L / WO with overtime hours, or "mark all present". Depute a worker from another site. Locked months cannot be edited | Owners, office, supervisor |
-| Attendance register | Monthly muster grid by worker and day with totals, filtered by site; days worked at another site are flagged; CSV export | All |
-| Payroll | Monthly run from attendance. Monthly and daily-wage workers, overtime at 2×, PF (employee + employer EPF/EPS, EDLI, admin) with ceiling, ESI with gross ceiling, Maharashtra PT slabs, salary-advance recovery. Approve and lock (owner unlock only), payslips, employer cost split by site and cost centre | Owners, office |
-| Payroll exports | Bank transfer CSV, wage register CSV, PF & ESI summary CSV | Office |
-| Advances & expenses | Issue site or salary advances; log expenses with bill reference against them; record cash returned; balance and ageing with an alert past 30 days; salary advances recovered automatically on payroll lock | All (supervisor logs expenses) |
-| Client bills & retention | Bills with the verification % (default 70) and retention % (30). Steps: verified → first tranche received → compliance documents ticked → green certificate → retention due date (+30 days) → retention received | Owners, office |
-| Workers, sites, cost centres | Add and edit workers (rate, pay type, Basic %, PF/ESI flags, active), sites with client and cost centre, rename the 3 cost centres | Owners, office |
-| Rates & data | All statutory rates editable by owners only; activity log of every change; JSON backup and restore; reset to demo data | Owners |
-| Roles | Switcher for Owner / Office / Supervisor; each sees only their modules | All |
+| Real logins and permissions | A backend | Supabase (free tier, Mumbai region): create a project and share its URL and public key |
+| Shared database (everyone sees the same data) | Same backend | As above; the pilot's data model carries over |
+| Phone check-in with GPS and selfie | The shared database first | Build as a mobile web page (no app store needed); app later |
+| Automatic WhatsApp alerts | WhatsApp Business API account | Share buttons already work without it |
+| Marathi / Hindi screens | Aditya to confirm | Start with the attendance and daily progress screens |
+| GST e-invoicing | Confirm whether Coat-Tech's turnover requires it | Add once confirmed |
 
-## Usability review, 5 Dec 2026 (fixed)
+## Known pilot limits
 
-| Problem found | Fix |
-| --- | --- |
-| No starting point for a first-time user | "Getting started" guide on the dashboard: 6 tasks that tick off as they are done; can be hidden and brought back from the menu |
-| Users could assume Aditya's entries are visible to Vivek | Guide and menu both say data is saved only in this browser |
-| Attendance buttons showed only codes (P/H/A/L/WO) | Full words on desktop (Present, Half day, Absent, Leave, Off); codes with a legend on phones |
-| "Mark all present" overwrote people already marked absent | Now "Mark the rest present": fills only unmarked workers |
-| Leaving attendance silently dropped unsaved marks | Warning before leaving or switching date/site; "unsaved changes" shown beside a sticky Save button |
-| Overtime could be entered for absent workers | Overtime box enabled only for present workers |
-| Bill steps all looked alike, so the next action was unclear | Done steps in green with dates, one orange "Next:" button, later steps greyed; says when documents must be ticked first |
-| Payroll Draft vs Lock unexplained; "n.a." in ESI column | One-line explanation of each state; "not covered" with reason; glossary of PF, ESI, PT |
-| Vague dashboard title | "Today at Coat-Tech" |
-
-## Pending (not in the pilot)
-
-| Item | Why it matters | Planned phase |
-| --- | --- | --- |
-| Real login and permissions | The role switcher is a demo, not security | Before any real data |
-| Shared cloud database | Pilot data lives in one browser; backup/restore moves it | Before any real data |
-| Mobile app: GPS + selfie / face check-in, offline | Proves presence at the plant gate | Phase 1 (full build) |
-| Worker bank details and bank-specific upload format | Bank file currently lacks account / IFSC columns | Phase 1 |
-| EPFO ECR and ESIC upload formats; UAN / IP numbers | Direct portal uploads | Phase 1 |
-| PT exemptions per worker (e.g. women up to ₹25,000), leave policy and balances | Payroll accuracy | Phase 1 |
-| Bill photo uploads for expenses and client evidence | Cummins-style backup photos | Phase 2–3 |
-| Subcontract work orders by tonnage, sub RA bills, TDS | Labour-only subcontracting | Phase 2 |
-| Asset register (grinders, sprayers, compressors) | Accountability | Phase 2 |
-| Daily progress reports, BOQ, tasks, snags | Site execution | Phase 2 |
-| Supplier RFQ comparison → PO → goods received | Paint purchase control | Phase 3 |
-| Client portal for POC approvals | Client trust | Phase 3 |
-| P&L per sq ft / per tonne and quote estimator | Margin learning loop | Phase 4 |
-| Tally export, WhatsApp alerts | Integration | Phase 4 |
-| Marathi / Hindi interface | Supervisor adoption | Decide with Aditya |
+- Data and photos stay in the browser where they were entered; use Rates & data → backup to move data. Photos are not included in the backup.
+- The role switcher is for demonstration only, not security. Do not enter real worker, bank or salary data yet.
+- ECR, ESIC, bank and Tally file layouts follow the published formats as understood; check each against the portal or bank template on first real use.
+- TDS 194C is deducted on every sub bill; the ₹30,000 single / ₹1,00,000 annual thresholds are not yet applied.
 
 ## Assumptions to confirm with Coat-Tech
 
-- The 3 cost centre names are placeholders: Industrial projects, Residential projects, Head office & stores.
-- PF on Basic + DA (50% of salary for monthly staff, 100% of wage for daily workers), with a ₹15,000 ceiling. A raise to ₹25,000 was reported in Sep 2026, so the CA must confirm. The "12.5%" Aditya mentioned still needs explaining.
-- ESI applies when monthly gross (daily wage × 26 for daily workers) is ₹21,000 or less.
-- Monthly staff are paid for present, half, leave and weekly-off days; daily workers only for days worked. Unmarked days are unpaid and flagged.
-- Overtime is paid at 2× the hourly rate on an 8-hour shift and excluded from PF.
+- The 3 cost centre names are placeholders.
+- PF is on Basic + DA (50% for monthly staff, 100% of wage for daily workers) with a ₹15,000 ceiling; it may have been raised to ₹25,000 in Sep 2026, so the CA must confirm. The "12.5%" Aditya mentioned is still unexplained.
+- ESI applies up to ₹21,000 gross a month (daily wage × 26 for daily workers). Overtime is paid at 2×.
+- Profit per sq ft is measured on each site's main BOQ item, the one with the largest value.
+- Head-office cost is shared across project sites in proportion to work done.
 
 ## How to review
 
-1. Open the portal; it starts as Owner with demo data.
-2. Mark attendance → today → "Mark all present" → Save.
-3. Payroll → last month → open a payslip → Approve & lock → download the bank file.
-4. Advances → issue an advance → log an expense against it.
-5. Client bills → move a bill through verification → documents → green certificate.
-6. Switch "Viewing as" to Site supervisor to see the reduced menu.
-7. Rates & data → Reset to demo data to start over.
+1. Open the portal as Owner and follow the Getting started guide on the dashboard.
+2. Daily progress → today's report → approve it → see Projects & BOQ progress move.
+3. Subcontractors → monthly bill (quantity pre-filled) → approve → mark paid.
+4. Paint purchasing → RFQ-002 → add a quote → raise PO → record goods received.
+5. Profit & loss → pick a month → find the site making a loss.
+6. Quote estimator → enter a low rate to see the below-cost warning.
+7. Switch "Viewing as" to Client contact → verify a bill.
+8. Rates & data → Reset to demo data to start over.
