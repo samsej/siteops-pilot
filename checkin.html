@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B2A34">
+<title>Coat-Tech Work App</title>
+<style>
+/* Worker app: one big decision per screen, three colours that mean the same thing everywhere, no fonts to download. © 2026 SamSej */
+:root{--ink:#1B2A34;--bg:#F5F1EA;--card:#FFFDF9;--g:#2F7A3E;--o:#C2551E;--b:#1F6F99;--line:#E2DACD;--soft:#55626C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header b{font-size:19px}.lang{display:flex;gap:4px}.lang button{background:#24374A;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-size:15px;min-height:40px}.lang button.on{background:#F08A4B;color:var(--ink);font-weight:700}
+main{padding:16px;max-width:520px;margin:0 auto}
+h1{font-size:24px;margin:4px 0 12px;line-height:1.2}
+.status{border-radius:14px;padding:14px 16px;margin-bottom:16px;font-weight:600;background:#FBE6DA;color:#8A3A14}.status.ok{background:#E2F1E4;color:#22602F}
+.big{display:flex;align-items:center;gap:16px;width:100%;border:0;border-radius:18px;padding:22px 18px;margin-bottom:14px;font-size:23px;font-weight:700;color:#fff;text-align:left;min-height:92px;cursor:pointer}
+.big i{font-style:normal;font-size:38px;line-height:1;width:48px;text-align:center}.big small{display:block;font-size:15px;font-weight:500;opacity:.9}
+.g{background:var(--g)}.o{background:var(--o)}.b{background:var(--b)}.d{background:#55626C}
+.btn{display:block;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:16px;font-size:20px;font-weight:600;margin-bottom:10px;min-height:60px;text-align:left;cursor:pointer}
+.btn.on{border-color:var(--o);background:#FBE6DA}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.chips .btn{margin:0;text-align:center}
+.link{background:none;border:0;color:var(--b);font-size:17px;text-decoration:underline;padding:12px 0;cursor:pointer}
+input[type=text],input[type=number],input[type=search]{width:100%;font-size:20px;padding:14px;border:2px solid var(--line);border-radius:12px;margin-bottom:12px;background:#fff}
+.file{display:block;text-align:center;border:3px dashed var(--b);border-radius:18px;padding:26px 12px;font-size:21px;font-weight:700;color:var(--b);margin-bottom:12px;cursor:pointer}
+.file input{display:none}.prev{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:12px}
+.done{text-align:center;padding:24px 8px}.done .tick{width:110px;height:110px;border-radius:50%;background:var(--g);color:#fff;font-size:64px;line-height:110px;margin:10px auto 16px}
+.muted{color:var(--soft);font-size:15px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.list div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:16px}
+.pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:#E2DACD;white-space:nowrap}.pill.ok{background:#E2F1E4;color:#22602F}.pill.no{background:#F8E0DA;color:#A8321E}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid #fff;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:middle}@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 30px}
+</style>
+</head>
+<body>
+<header><b id="ttl">Coat-Tech</b><div class="lang" role="group" aria-label="Language"><button data-l="mr">मराठी</button><button data-l="hi">हिंदी</button><button data-l="en">English</button></div></header>
+<main id="app"></main>
+<footer>Pilot · demo · © 2026 SamSej</footer>
+<script>
+{
+const T={
+ en:{title:'Coat-Tech Work App',who:'Who are you? Tap your name',search:'Search your name',hello:'Namaste',notMarked:'Attendance not marked today',marked:'Present today from',left:'Left work at',absent:'Marked not coming today',att:'Attendance',attS:'Mark here every morning',adv:'Advance (money)',advS:'Ask for an advance',photo:'Send photo',photoS:'Problem, material, work done',here:'I am at work',leaving:'Leaving work now',notcoming:'Not coming today',selfie:'Take selfie',send:'Send',howmuch:'How much?',other:'Other amount',why:'What for?',r:['Home expenses','Medical','Travel','Food','Other'],what:'What is this photo?',k:['Problem at work','Material needed','Safety risk','Work done'],note:'Write a little (optional)',take:'Tap to take photo',done:'Sent! Your supervisor will see it.',wa:'Also send on WhatsApp',back:'Back',change:'Not you? Change',recent:'My recent',st:{new:'Waiting',done:'Approved',rejected:'Not approved'},locating:'Finding your location…',gpsOk:'Location saved',gpsNo:'Location not found, sent anyway',site:'Site',pick:'Choose one',ty:{att:'Attendance',adv:'Advance',photo:'Photo'},home:'Home',selfieQ:'A selfie helps the office trust the attendance. Optional.',skip:'Send without selfie'},
+ mr:{title:'कोट-टेक वर्क ॲप',who:'तुम्ही कोण? तुमचे नाव दाबा',search:'नाव शोधा',hello:'नमस्कार',notMarked:'आज हजेरी लावली नाही',marked:'आज हजर, वेळ',left:'काम संपले, वेळ',absent:'आज येणार नाही असे कळवले',att:'हजेरी',attS:'रोज सकाळी इथे दाबा',adv:'उचल (पैसे)',advS:'उचल मागा',photo:'फोटो पाठवा',photoS:'अडचण, माल, काम पूर्ण',here:'मी कामावर आलो',leaving:'काम संपले, घरी जातो',notcoming:'आज येणार नाही',selfie:'सेल्फी घ्या',send:'पाठवा',howmuch:'किती पैसे?',other:'दुसरी रक्कम',why:'कशासाठी?',r:['घरखर्च','दवाखाना','प्रवास','जेवण','इतर'],what:'हा फोटो कशाचा?',k:['कामात अडचण','माल हवा','धोका','काम पूर्ण'],note:'थोडक्यात लिहा (गरज असल्यास)',take:'फोटो काढण्यासाठी दाबा',done:'पाठवले! सुपरवायझरला दिसेल.',wa:'व्हॉट्सॲपवरही पाठवा',back:'मागे',change:'तुम्ही नाही? बदला',recent:'माझे अलीकडचे',st:{new:'प्रतीक्षेत',done:'मंजूर',rejected:'नामंजूर'},locating:'ठिकाण शोधत आहे…',gpsOk:'ठिकाण नोंदले',gpsNo:'ठिकाण मिळाले नाही, तरी पाठवले',site:'साइट',pick:'एक निवडा',ty:{att:'हजेरी',adv:'उचल',photo:'फोटो'},home:'मुख्य पान',selfieQ:'सेल्फीमुळे ऑफिसला हजेरीची खात्री होते. गरज असल्यासच.',skip:'सेल्फीशिवाय पाठवा'},
+ hi:{title:'कोट-टेक वर्क ऐप',who:'आप कौन हैं? अपना नाम दबाएँ',search:'नाम खोजें',hello:'नमस्ते',notMarked:'आज हाज़िरी नहीं लगी',marked:'आज हाज़िर, समय',left:'काम खत्म, समय',absent:'आज नहीं आने की सूचना दी',att:'हाज़िरी',attS:'रोज़ सुबह यहाँ दबाएँ',adv:'एडवांस (पैसे)',advS:'एडवांस माँगें',photo:'फोटो भेजें',photoS:'दिक्कत, माल, काम पूरा',here:'मैं काम पर हूँ',leaving:'काम खत्म, घर जा रहा हूँ',notcoming:'आज नहीं आऊँगा',selfie:'सेल्फी लें',send:'भेजें',howmuch:'कितने पैसे?',other:'दूसरी रकम',why:'किसलिए?',r:['घर खर्च','इलाज','यात्रा','खाना','अन्य'],what:'यह फोटो किसका है?',k:['काम में दिक्कत','माल चाहिए','खतरा','काम पूरा'],note:'थोड़ा लिखें (ज़रूरी नहीं)',take:'फोटो खींचने के लिए दबाएँ',done:'भेज दिया! सुपरवाइज़र देखेंगे।',wa:'व्हाट्सऐप पर भी भेजें',back:'वापस',change:'आप नहीं? बदलें',recent:'मेरे हाल के',st:{new:'इंतज़ार',done:'मंज़ूर',rejected:'नामंज़ूर'},locating:'जगह ढूँढ रहे हैं…',gpsOk:'जगह दर्ज',gpsNo:'जगह नहीं मिली, फिर भी भेजा',site:'साइट',pick:'एक चुनें',ty:{att:'हाज़िरी',adv:'एडवांस',photo:'फोटो'},home:'मुख्य पेज',selfieQ:'सेल्फी से ऑफिस को हाज़िरी पर भरोसा होता है। ज़रूरी नहीं।',skip:'बिना सेल्फी भेजें'}};
+const FALLBACK={workers:[['w1','CT101','Santosh Pawar','s1'],['w2','CT102','Rahul Jadhav','s1'],['w3','CT103','Ganesh More','s1'],['w4','CT104','Vijay Shinde','s1'],['w5','CT105','Amol Kale','s1'],['w6','CT106','Sunil Gaikwad','s1'],['w7','CT107','Prakash Deshmukh','s2'],['w8','CT108','Mahesh Bhosale','s2'],['w9','CT109','Nitin Salunkhe','s2'],['w10','CT110','Dattatray Mane','s2'],['w11','CT111','Sachin Kadam','s2'],['w12','CT112','Ravi Yadav','s2'],['w13','CT113','Kiran Thorat','s3'],['w14','CT114','Ajay Lokhande','s3'],['w15','CT115','Balu Waghmare','s3'],['w16','CT116','Meena Kulkarni','s4'],['w17','CT117','Shubham Patil','s4'],['w18','CT118','Arun Chavan','s4']].map(a=>({id:a[0],code:a[1],name:a[2],site:a[3],active:true})),
+ sites:[{id:'s1',name:'Plant repaint, Chakan'},{id:'s2',name:'Steel structure, Talegaon'},{id:'s3',name:'Villa exterior, Baner'},{id:'s4',name:'Pune office & godown'}]};
+const GEO={s1:[18.7606,73.8636],s2:[18.735,73.675],s3:[18.559,73.7868],s4:[18.5204,73.8567]};
+const qs=new URLSearchParams(location.search);const WA=(qs.get('wa')||'').replace(/\D/g,'');
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const P=get('siteops-pilot-v1',null);const W=(P&&P.workers||FALLBACK.workers).filter(w=>w.active);const SITES=P&&P.sites||FALLBACK.sites;
+let L=qs.get('lang')||get('siteops-lang','mr');if(!T[L])L='mr';let me=get('siteops-me',null);if(me&&!W.find(w=>w.id===me))me=null;
+const t=k=>T[L][k];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s),app=$('#app');const pad=n=>String(n).padStart(2,'0');
+const now=()=>new Date();const day=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const inbox=()=>get('siteops-inbox-v1',[]);const worker=()=>W.find(w=>w.id===me);const siteName=id=>(SITES.find(s=>s.id===id)||{name:'—'}).name;
+function setLang(l){L=l;put('siteops-lang',l);document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));$('#ttl').textContent=t('title');render()}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.6))};i.onerror=rej;i.src=u})}
+function locate(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),9000);navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),acc:Math.round(p.coords.accuracy)}),()=>fin(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})})}
+function km(a,b){const r=x=>x*Math.PI/180,R=6371,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function save(item){const w=worker();const it={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:new Date().toISOString(),wid:w.id,name:w.name,code:w.code,status:'new',...item};const list=inbox();list.unshift(it);
+  if(!put('siteops-inbox-v1',list.slice(0,400))){alert('Phone storage full');return null}return it}
+function waText(it){const d=new Date(it.t),w=`[Coat-Tech] ${it.name} (${it.code}) · ${day(d)} ${hm(d)} · ${siteName(it.site)}`;
+  if(it.type==='att')return `${w}\nATTENDANCE: ${{P:'Present',out:'Left work',A:'Not coming today'}[it.s]}${it.gps?`\nLocation: https://maps.google.com/?q=${it.gps.lat},${it.gps.lng}`:''}`;
+  if(it.type==='adv')return `${w}\nADVANCE REQUEST: ₹${it.amt} for ${it.why}`;return `${w}\nPHOTO: ${it.kind}${it.note?' – '+it.note:''}`}
+async function shareWA(it){const text=waText(it);const img=it.img||it.selfie;
+  if(img&&navigator.canShare){try{const blob=await (await fetch(img)).blob();const f=new File([blob],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  location.href=WA?`https://wa.me/${WA}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`}
+function doneScreen(it,extra=''){app.innerHTML=`<div class="done"><div class="tick">✓</div><h1>${t('done')}</h1>${extra?`<p class="muted">${extra}</p>`:''}<button class="big g" id="wa" style="justify-content:center"><i>💬</i>${t('wa')}</button><button class="btn" id="hm" style="text-align:center">${t('home')}</button></div>`;
+  $('#wa').onclick=()=>shareWA(it);$('#hm').onclick=()=>render()}
+const backBtn=()=>`<button class="link" id="bk">← ${t('back')}</button>`;const bindBack=()=>{$('#bk').onclick=()=>render()};
+
+function render(view){if(!me)return pickName();const w=worker();if(view)return view();
+  const today=inbox().filter(i=>i.wid===me&&i.type==='att'&&i.t&&day(new Date(i.t))===day(now()));const inn=today.find(i=>i.s==='P'),out=today.find(i=>i.s==='out'),ab=today.find(i=>i.s==='A');
+  const st=out?`${t('left')} ${hm(new Date(out.t))}`:inn?`${t('marked')} ${hm(new Date(inn.t))}`:ab?t('absent'):t('notMarked');
+  const mine=inbox().filter(i=>i.wid===me).slice(0,5);
+  app.innerHTML=`<h1>${t('hello')}, ${esc(w.name.split(' ')[0])}</h1><div class="status ${inn||ab?'ok':''}">${st}</div>
+  <button class="big g" id="a"><i>✋</i><span>${t('att')}<small>${t('attS')}</small></span></button>
+  <button class="big o" id="v"><i>₹</i><span>${t('adv')}<small>${t('advS')}</small></span></button>
+  <button class="big b" id="p"><i>📷</i><span>${t('photo')}<small>${t('photoS')}</small></span></button>
+  ${mine.length?`<h1 style="font-size:19px;margin-top:22px">${t('recent')}</h1><div class="list">${mine.map(i=>`<div class="row"><span>${t('ty')[i.type]} · ${i.type==='adv'?'₹'+i.amt:i.type==='att'?{P:'✓',out:'↩',A:'✗'}[i.s]:esc(i.kind||'')} · ${hm(new Date(i.t))} ${day(new Date(i.t))===day(now())?'':new Date(i.t).getDate()+'/'+(new Date(i.t).getMonth()+1)}</span><span class="pill ${i.status==='done'?'ok':i.status==='rejected'?'no':''}">${t('st')[i.status]}</span></div>`).join('')}</div>`:''}
+  <button class="link" id="ch">${t('change')} (${esc(w.name)})</button>`;
+  $('#a').onclick=()=>render(attView);$('#v').onclick=()=>render(advView);$('#p').onclick=()=>render(photoView);$('#ch').onclick=()=>{me=null;put('siteops-me',null);render()}}
+function pickName(){const q=(pickName.q||'').toLowerCase();const list=W.filter(w=>!q||w.name.toLowerCase().includes(q)||w.code.toLowerCase().includes(q));
+  app.innerHTML=`<h1>${t('who')}</h1><input type="search" id="q" placeholder="${t('search')}" value="${esc(pickName.q||'')}" autocomplete="off">${list.map(w=>`<button class="btn" data-w="${esc(w.id)}">${esc(w.name)} <span class="muted">· ${esc(siteName(w.site))}</span></button>`).join('')}`;
+  const qi=$('#q');qi.oninput=()=>{pickName.q=qi.value;pickName();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{me=b.dataset.w;put('siteops-me',me);pickName.q='';render()})}
+function siteSel(){const w=worker();return `<label class="muted">${t('site')}</label><select id="st" style="width:100%;font-size:19px;padding:12px;border-radius:12px;border:2px solid var(--line);margin:4px 0 14px;background:#fff">${SITES.map(s=>`<option value="${esc(s.id)}" ${s.id===w.site?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`}
+function attView(){app.innerHTML=`${backBtn()}<h1>${t('att')}</h1>${siteSel()}<button class="big g" data-s="P"><i>✋</i>${t('here')}</button><button class="big d" data-s="out"><i>🏠</i>${t('leaving')}</button><button class="big o" data-s="A"><i>✗</i>${t('notcoming')}</button>`;bindBack();
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const s=b.dataset.s,site=$('#st').value;if(s==='A'){const it=save({type:'att',s,site});if(it)doneScreen(it);return}
+    app.querySelectorAll('[data-s]').forEach(x=>x.disabled=true);b.innerHTML=`<span class="spin"></span> ${t('locating')}`;const gps=await locate();
+    const dist=gps&&GEO[site]?Math.round(km([gps.lat,gps.lng],GEO[site])*10)/10:null;
+    if(s==='out'){const it=save({type:'att',s,site,gps,dist});if(it)doneScreen(it,gps?t('gpsOk'):t('gpsNo'));return}
+    app.innerHTML=`<h1>${t('selfie')}</h1><p class="muted">${t('selfieQ')}</p><label class="file">📷 ${t('selfie')}<input type="file" id="sf" accept="image/*" capture="user"></label><button class="btn" id="sk" style="text-align:center">${t('skip')}</button>`;
+    const fin=async sel=>{const it=save({type:'att',s,site,gps,dist,selfie:sel||''});if(it)doneScreen(it,gps?t('gpsOk')+(dist!=null?` · ${dist} km`:''):t('gpsNo'))};
+    $('#sf').onchange=async e=>{const f=e.target.files[0];if(f)fin(await shrink(f,480))};$('#sk').onclick=()=>fin('')})}
+function advView(){let amt=0,why='';app.innerHTML=`${backBtn()}<h1>${t('howmuch')}</h1><div class="chips">${[500,1000,2000,5000].map(a=>`<button class="btn" data-a="${a}">₹${a.toLocaleString('en-IN')}</button>`).join('')}</div><input type="number" id="oa" inputmode="numeric" placeholder="${t('other')} ₹" min="1">
+  <h1>${t('why')}</h1><div class="chips">${t('r').map((r,i)=>`<button class="btn" data-r="${i}">${r}</button>`).join('')}</div>${siteSel()}<button class="big o" id="go" style="justify-content:center" disabled>${t('send')}</button>`;bindBack();
+  const chk=()=>{$('#go').disabled=!(amt>0&&why);$('#go').style.opacity=$('#go').disabled?.5:1};chk();
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{amt=+b.dataset.a;$('#oa').value='';app.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));chk()});
+  $('#oa').oninput=e=>{amt=Math.max(0,Math.round(+e.target.value||0));app.querySelectorAll('[data-a]').forEach(x=>x.classList.remove('on'));chk()};
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{why=T.en.r[+b.dataset.r];app.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));chk()});
+  $('#go').onclick=()=>{if(!(amt>0&&why))return;const it=save({type:'adv',amt,why,site:$('#st').value});if(it)doneScreen(it,'₹'+amt.toLocaleString('en-IN'))}}
+function photoView(){let img='',kind='';app.innerHTML=`${backBtn()}<label class="file" id="lb">📷 ${t('take')}<input type="file" id="ph" accept="image/*" capture="environment"></label><div id="pv"></div>
+  <h1>${t('what')}</h1><div class="chips">${t('k').map((k,i)=>`<button class="btn" data-k="${i}">${k}</button>`).join('')}</div><input type="text" id="nt" placeholder="${t('note')}" maxlength="140">${siteSel()}<button class="big b" id="go" style="justify-content:center" disabled>${t('send')}</button>`;bindBack();
+  const chk=()=>{$('#go').disabled=!(img&&kind);$('#go').style.opacity=$('#go').disabled?.5:1};chk();
+  $('#ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;img=await shrink(f,900);$('#pv').innerHTML=`<img class="prev" src="${img}" alt="">`;$('#lb').firstChild.textContent='📷 ';chk()};
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=T.en.k[+b.dataset.k];app.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));chk()});
+  $('#go').onclick=()=>{if(!(img&&kind))return;const it=save({type:'photo',img,kind,note:$('#nt').value.trim(),site:$('#st').value});if(it)doneScreen(it)}}
+setLang(L);
+}
+</script>
+</body>
+</html>

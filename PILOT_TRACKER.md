@@ -1,6 +1,6 @@
 # SiteOps pilot tracker: Coat-Tech
 
-© 2026 SamSej. Confidential. Status as of 7 Dec 2026. Live at https://samsej.github.io/siteops-pilot/ (repo `samsej/siteops-pilot`).
+© 2026 SamSej. Confidential. Status as of 11 Dec 2026. Live at https://samsej.github.io/siteops-pilot/ (repo `samsej/siteops-pilot`).
 
 **What the pilot is:** a web portal running on fictional demo data, saved in the user's browser. There is no server and no mobile app. Stakeholders started reviewing on 5 Dec; the modules below were added on 7 Dec while that review was under way.
 
@@ -25,6 +25,9 @@
 | Profit & loss | Per site and month, or to date: work done less labour, subcontract, paint, site expenses and head-office share. Net and margin, plus net, cost and rate per sq ft or per tonne | Owner, office | 7 Dec |
 | Quote estimator | Suggested rate from the actual cost per unit of past jobs at a target margin; warns when a proposed rate is below past cost and shows the expected loss | Owner, office | 7 Dec |
 | Client approvals | Client contact view: progress bars, bills with photo evidence, one-click verification, acknowledgement of daily reports; no costs or wages shown | Client contact (demo role) | 7 Dec |
+| Purchase orders | Two lists: POs **received** from clients (value, billed, payment received, left to bill, validity, with bills linked to the PO) and POs **issued** to suppliers or subcontractors (deliveries against each line, supplier bill check, paid). Generate a printable PO with GST and amount in words; share on WhatsApp. POs from Paint purchasing appear automatically | Owner, office | 11 Dec |
+| Worker app (`checkin.html`) | Separate phone page for workers, no login: tap your name once, then three big buttons for attendance (arrived / leaving / not coming, with location and optional selfie), advance request (amount and reason buttons) and photo (problem, material, safety, work done). Marathi, Hindi and English. Shows the worker whether each request was approved. "Also send on WhatsApp" sends a structured copy, with the photo, to the supervisor | Workers, supervisors | 11 Dec |
+| Worker requests (portal inbox) | Check-ins with distance from site and selfie → add to attendance (one or all); advance requests → approve as a salary advance with monthly recovery, or reject; photos → make a snag or mark noted. Share card with the app link, QR code and WhatsApp | Owner, office, supervisor | 11 Dec |
 | Setup | Editable statutory rates (owner only), cost centres, sites, activity log, backup and restore, reset to demo | Owner, office | 5 Dec |
 
 ## Pending: needs a decision or account from SamSej / Coat-Tech
@@ -33,7 +36,7 @@
 | --- | --- | --- |
 | Real logins and permissions | A backend | Supabase (free tier, Mumbai region): create a project and share its URL and public key |
 | Shared database (everyone sees the same data) | Same backend | As above; the pilot's data model carries over |
-| Phone check-in with GPS and selfie | The shared database first | Build as a mobile web page (no app store needed); app later |
+| Worker app reaching the office from any phone | The shared database | The worker app is built; today a request reaches the portal only on the same device, plus the WhatsApp copy to the supervisor. Once the database exists, requests arrive in the portal from every phone |
 | Automatic WhatsApp alerts | WhatsApp Business API account | Share buttons already work without it |
 | Marathi / Hindi screens | Aditya to confirm | Start with the attendance and daily progress screens |
 | GST e-invoicing | Confirm whether Coat-Tech's turnover requires it | Add once confirmed |
@@ -46,6 +49,9 @@
 - TDS 194C is deducted on every sub bill; the ₹30,000 single / ₹1,00,000 annual thresholds are not yet applied.
 
 ## Assumptions to confirm with Coat-Tech
+
+- Purchase orders: the demo call note was unclear on direction, so both are built: POs Coat-Tech receives (from clients or main contractors) and POs it issues (to suppliers or subcontractors).
+- Worker app Marathi and Hindi wording was written by Claude; Aditya should check it reads naturally for the crews (e.g. "उचल" for advance).
 
 - The 3 cost centre names are placeholders.
 - PF is on Basic + DA (50% for monthly staff, 100% of wage for daily workers) with a ₹15,000 ceiling; it may have been raised to ₹25,000 in Sep 2026, so the CA must confirm. The "12.5%" Aditya mentioned is still unexplained.

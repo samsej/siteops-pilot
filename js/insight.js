@@ -47,7 +47,7 @@ SO.route();
 })();
 /* menu groups, in the order people use them; dashboard alerts from the new modules */
 (()=>{const SO=window.SO,{esc,inr,TODAY}=SO,D=()=>SO.S;
-const G=[['Daily work',['dashboard','attendance','dpr','snags','assets']],['People & pay',['register','payroll','advances','workers']],['Jobs & money',['bills','subcon','purchase']],['Insight',['pnl','estimate']],['Setup',['projects','sites','setup']],['Client',['client']]];
+const G=[['Daily work',['dashboard','requests','attendance','dpr','snags','assets']],['People & pay',['register','payroll','advances','workers']],['Jobs & money',['bills','pos','subcon','purchase']],['Insight',['pnl','estimate']],['Setup',['projects','sites','setup']],['Client',['client']]];
 const order=G.flatMap(([g,ids])=>ids.map(id=>[id,g]));const P=SO.PAGES;P.forEach(p=>{const o=order.find(x=>x[0]===p[0]);p[3]=o?o[1]:'More'});
 P.sort((a,b)=>{const i=k=>{const j=order.findIndex(x=>x[0]===k);return j<0?99:j};return i(a[0])-i(b[0])});
 SO.alerts=SO.alerts||[];SO.alerts.push(()=>{const S=D(),out=[];if(!S.dpr)return out;

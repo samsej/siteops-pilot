@@ -372,7 +372,7 @@ VIEWS.bills=()=>{const held=S.bills.reduce((t,b)=>t+(b.retPaidOn?0:b.amount*(100
   ${S.bills.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{const[st,cl]=billState(b);const ret=b.amount*(100-b.rel)/100;const due=b.certOn?ymd(new Date(parse(b.certOn).getTime()+b.retDays*864e5)):'';
    const docsDone=b.docs.every(d=>d.d);const order=['verifiedOn','firstPaidOn','certOn','retPaidOn'];const nx=order.find(k=>!b[k]);
    const step=(lbl,dt,key)=>dt?`<span class="pill p-good">✓ ${lbl} · ${dNice(dt)}</span>`:key===nx?(key==='certOn'&&!docsDone?`<span class="pill p-warn">Next: tick every document below, then record the green certificate</span>`:`<button class="sm pri" data-b="${b.id}" data-k="${key}">Next: record ${lbl.toLowerCase()}</button>`):`<span class="pill p-muted">${lbl}</span>`;
-   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:start"><div><h2 style="margin-bottom:4px">${esc(b.no)} · ${inr(b.amount)}</h2><p class="muted" style="margin:0">${esc(site(b.site).client)} · ${esc(site(b.site).name)} · raised ${dNice(b.date)}</p></div><span class="pill ${cl}">${st}</span></div>
+   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:start"><div><h2 style="margin-bottom:4px">${esc(b.no)} · ${inr(b.amount)}</h2><p class="muted" style="margin:0">${esc(site(b.site).client)} · ${esc(site(b.site).name)} · raised ${dNice(b.date)}${b.po&&S.pos&&S.pos.find(p=>p.id===b.po)?' · against PO '+esc(S.pos.find(p=>p.id===b.po).no):''}</p></div><span class="pill ${cl}">${st}</span></div>
     <div class="grid" style="margin:12px 0"><div><span class="muted">On verification (${b.rel}%)</span><br><b>${inr(b.amount*b.rel/100)}</b></div><div><span class="muted">Retention (${100-b.rel}%)</span><br><b>${inr(ret)}</b></div><div><span class="muted">Retention due</span><br><b>${due?dNice(due):'after green certificate'}</b></div></div>
     <div class="steps" style="align-items:center">${step('Verified by client',b.verifiedOn,'verifiedOn')}<span class="muted">→</span>${step(b.rel+'% received',b.firstPaidOn,'firstPaidOn')}<span class="muted">→</span>${step('Green certificate',b.certOn,'certOn')}<span class="muted">→</span>${step('Retention received',b.retPaidOn,'retPaidOn')}</div>
     <p style="margin:12px 0 4px;font-weight:600">Compliance documents</p><div class="steps">${b.docs.map((d,i)=>`<label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><input type="checkbox" data-doc="${b.id}|${i}" ${d.d?'checked':''} ${b.certOn?'disabled':''} style="min-height:0;width:18px;height:18px"> ${esc(d.n)}</label>`).join('')}</div>
@@ -384,7 +384,7 @@ VIEWS.bills=()=>{const held=S.bills.reduce((t,b)=>t+(b.retPaidOn?0:b.amount*(100
     modal(`<h2>Record ${names[k]}</h2><p>Bill ${esc(b.no)}</p><form id="f"><label>Date<input type="date" name="d" value="${TODAY}" max="${TODAY}" min="${b.date}" required></label><div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Save</button></div></form>`);
     $('#f').onsubmit=e=>{e.preventDefault();b[k]=new FormData(e.target).get('d');S.tour.bill=true;save();log(`Bill ${b.no}: ${names[k]} on ${b[k]}`);close();toast('Updated');route()}});
   document.querySelectorAll('[data-doc]').forEach(x=>x.onchange=()=>{const[id,i]=x.dataset.doc.split('|');const b=S.bills.find(y=>y.id===id);b.docs[i].d=x.checked;save();log(`Bill ${b.no}: ${b.docs[i].n} ${x.checked?'uploaded':'unticked'}`);route()})};
-function billForm(){modal(`<h2>New client bill</h2><form id="f"><label>Bill no.<input name="no" required></label><label>Site / client<select name="site">${S.sites.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.client)}</option>`).join('')}</select></label>
+function billForm(){modal(`<h2>New client bill</h2><form id="f"><label>Bill no.<input name="no" required></label>${(S.pos||[]).some(p=>p.dir==='in')?`<label>Against client PO<select name="po"><option value="">No PO</option>${S.pos.filter(p=>p.dir==='in'&&p.status==='open').map(p=>`<option value="${p.id}">${esc(p.no)} · ${esc(p.party)}</option>`).join('')}</select></label>`:''}<label>Site / client<select name="site">${S.sites.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.client)}</option>`).join('')}</select></label>
   <label>Bill date<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label><label>Amount (₹, before GST)<input type="number" name="amt" min="1" required></label><label>Paid on verification (%)<input type="number" name="rel" min="1" max="100" value="70" required></label><label>Retention released after certificate (days)<input type="number" name="rd" min="0" value="30"></label>
   <label class="full">Compliance documents (one per line)<textarea name="docs" rows="4">PF challan & ECR
 ESI challan
@@ -392,7 +392,7 @@ Wage register
 Third-party compliance audit</textarea></label><p class="err" id="er"></p><div class="acts"><button type="button" data-x>Cancel</button><button class="pri">Create bill</button></div></form>`);
   $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const amt=Math.round(Number(v.amt)),rel=Number(v.rel);
     if(S.bills.some(b=>b.no.toLowerCase()===v.no.trim().toLowerCase()))return $('#er').textContent='That bill number already exists.';if(!(amt>0))return $('#er').textContent='Enter an amount above zero.';if(!(rel>0&&rel<=100))return $('#er').textContent='Percentage must be 1–100.';
-    S.bills.push({id:uid('b'),no:v.no.trim(),site:v.site,date:v.date,amount:amt,rel,verifiedOn:'',firstPaidOn:'',docs:v.docs.split('\n').map(x=>x.trim()).filter(Boolean).map(n=>({n,d:false})),certOn:'',retDays:Math.max(0,Number(v.rd)||0),retPaidOn:''});save();log(`Created bill ${v.no.trim()} for ${inr(amt)}`);close();toast('Bill created');route()}}
+    S.bills.push({id:uid('b'),no:v.no.trim(),po:v.po||'',site:v.site,date:v.date,amount:amt,rel,verifiedOn:'',firstPaidOn:'',docs:v.docs.split('\n').map(x=>x.trim()).filter(Boolean).map(n=>({n,d:false})),certOn:'',retDays:Math.max(0,Number(v.rd)||0),retPaidOn:''});save();log(`Created bill ${v.no.trim()} for ${inr(amt)}`);close();toast('Bill created');route()}}
 
 VIEWS.workers=()=>{const q=(VIEWS.workers.q||'').toLowerCase();const list=S.workers.filter(w=>!q||(w.name+w.code+w.role).toLowerCase().includes(q));
   $('#main').innerHTML=head('Workers','Staff and site labour on Coat-Tech payroll.','<button class="pri" id="newW">+ Add worker</button>')+
@@ -469,6 +469,8 @@ route();
 <script src="js/site.js"></script>
 <script src="js/subcon.js"></script>
 <script src="js/purchase.js"></script>
+<script src="js/po.js"></script>
+<script src="js/requests.js"></script>
 <script src="js/insight.js"></script>
 </body>
 </html>
