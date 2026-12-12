@@ -28,6 +28,7 @@
 | Purchase orders | Two lists: POs **received** from clients (value, billed, payment received, left to bill, validity, with bills linked to the PO) and POs **issued** to suppliers or subcontractors (deliveries against each line, supplier bill check, paid). Generate a printable PO with GST and amount in words; share on WhatsApp. POs from Paint purchasing appear automatically | Owner, office | 11 Dec |
 | Worker app (`checkin.html`) | Separate phone page for workers, no login: tap your name once, then three big buttons for attendance (arrived / leaving / not coming, with location and optional selfie), advance request (amount and reason buttons) and photo (problem, material, safety, work done). Marathi, Hindi and English. Shows the worker whether each request was approved. "Also send on WhatsApp" sends a structured copy, with the photo, to the supervisor | Workers, supervisors | 11 Dec |
 | Worker requests (portal inbox) | Check-ins with distance from site and selfie → add to attendance (one or all); advance requests → approve as a salary advance with monthly recovery, or reject; photos → make a snag or mark noted. Share card with the app link, QR code and WhatsApp | Owner, office, supervisor | 11 Dec |
+| Google Sheet master lists | [SiteOps master lists](https://docs.google.com/spreadsheets/d/1Rd5S4snWNE48rxWdK9SYVQwTKAuiLY29MqTZi56iOtw/edit) holds Workers, Sites, Clients, Suppliers and Subcontractors, with dropdowns. The portal syncs it on open and on **Sync now** (Rates & data). Matches workers by Code and sites by Site code; new rows are added, removed workers are made inactive, bad rows are skipped and listed. Bank, IFSC, UAN and ESIC stay in the portal. Owner sets the link; office can sync | Owner (link), office (sync) | 12 Dec |
 | Setup | Editable statutory rates (owner only), cost centres, sites, activity log, backup and restore, reset to demo | Owner, office | 5 Dec |
 
 ## Roles and access (12 Dec)
@@ -59,6 +60,9 @@
 | GST e-invoicing | Confirm whether Coat-Tech's turnover requires it | Add once confirmed |
 
 ## Known pilot limits
+
+- Google Sheet sync needs the sheet shared as "Anyone with the link: Viewer", so anyone holding that link can read names, roles, sites, mobile numbers and wage rates. Keep the link private; this goes away with the shared database (Supabase can sync with Sheets privately).
+- Sync is one-way (sheet → portal). Edits to these lists made inside the portal are replaced at the next sync.
 
 - Data and photos stay in the browser where they were entered; use Rates & data → backup to move data. Photos are not included in the backup.
 - The role switcher is for demonstration only, not security. Do not enter real worker, bank or salary data yet.
