@@ -1,6 +1,6 @@
 # SiteOps pilot tracker: Coat-Tech
 
-© 2026 SamSej. Confidential. Status as of 11 Dec 2026. Live at https://samsej.github.io/siteops-pilot/ (repo `samsej/siteops-pilot`).
+© 2026 SamSej. Confidential. Status as of 12 Dec 2026. Live at https://samsej.github.io/siteops-pilot/ (repo `samsej/siteops-pilot`).
 
 **What the pilot is:** a web portal running on fictional demo data, saved in the user's browser. There is no server and no mobile app. Stakeholders started reviewing on 5 Dec; the modules below were added on 7 Dec while that review was under way.
 
@@ -29,6 +29,23 @@
 | Worker app (`checkin.html`) | Separate phone page for workers, no login: tap your name once, then three big buttons for attendance (arrived / leaving / not coming, with location and optional selfie), advance request (amount and reason buttons) and photo (problem, material, safety, work done). Marathi, Hindi and English. Shows the worker whether each request was approved. "Also send on WhatsApp" sends a structured copy, with the photo, to the supervisor | Workers, supervisors | 11 Dec |
 | Worker requests (portal inbox) | Check-ins with distance from site and selfie → add to attendance (one or all); advance requests → approve as a salary advance with monthly recovery, or reject; photos → make a snag or mark noted. Share card with the app link, QR code and WhatsApp | Owner, office, supervisor | 11 Dec |
 | Setup | Editable statutory rates (owner only), cost centres, sites, activity log, backup and restore, reset to demo | Owner, office | 5 Dec |
+
+## Roles and access (12 Dec)
+
+| Can do | Owner | Office / accounts | Supervisor | Client contact |
+| --- | --- | --- | --- | --- |
+| Dashboard | Full business view | "Accounts desk": tasks for payroll, bills, payments, compliance | Not shown | Not shown |
+| Attendance, register, worker requests | Yes | Yes | Yes | No |
+| Payroll | Approve & lock, unlock | Prepare, **send to owner for approval**, download files | No | No |
+| Advances | Issue; approve worker requests | Log expenses and cash returned (no new advances) | Log expenses | No |
+| Workers | Everything | Add and edit details; wage rate and pay type locked | No | No |
+| Client bills, client POs | Yes | Yes | No | Approves own bills |
+| Supplier POs, Paint purchasing | Raise POs | Request quotes, record deliveries, enter and pay bills | No | No |
+| Subcontractors | Approve bills | Prepare bills, mark paid | No | No |
+| Daily progress | Approve or send back | View | Submit | Acknowledge |
+| Projects & BOQ | Edit | View | No | Progress only |
+| Profit & loss, quote estimator, sites & cost centres | Yes | **No** | No | No |
+| Statutory rates | Edit | View | No | No |
 
 ## Pending: needs a decision or account from SamSej / Coat-Tech
 

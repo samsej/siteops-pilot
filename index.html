@@ -231,7 +231,7 @@ VIEWS.dashboard=()=>{const act=S.workers.filter(w=>w.active);const tm=TODAY.slic
   const advOutT=S.adv.reduce((t,a)=>t+Math.max(0,advOut(a)),0);const stale=S.adv.filter(a=>a.kind==='site'&&advOut(a)>0&&days(a.date,TODAY)>30);
   const retHeld=S.bills.reduce((t,b)=>t+(b.retPaidOn?0:b.amount*(100-b.rel)/100),0);const retDue=S.bills.filter(b=>b.certOn&&!b.retPaidOn);
   const dueDate=tm+'-'+pad(S.settings.payDay);const dl=days(TODAY,dueDate);
-  const alerts=[];if(!run||run.status!=='locked')alerts.push(`<b>${monName(pm)} payroll</b> is not locked yet. Due ${dNice(dueDate)}${dl>=0?` (${dl} day${dl===1?'':'s'} left)`:` (${-dl} days overdue)`}. <a href="#payroll">Open payroll</a>`);
+  const alerts=[];if(!run||run.status!=='locked')alerts.push(`<b>${monName(pm)} payroll</b> ${run&&run.status==='review'?'is waiting for your approval (sent by office).':'is not locked yet.'} Due ${dNice(dueDate)}${dl>=0?` (${dl} day${dl===1?'':'s'} left)`:` (${-dl} days overdue)`}. <a href="#payroll">Open payroll</a>`);
   if(totMarked<act.length)alerts.push(`Today’s attendance: ${act.length-totMarked} of ${act.length} workers not marked yet. <a href="#attendance">Mark now</a>`);
   stale.forEach(a=>alerts.push(`Advance to <b>${esc(a.to)}</b>: ${inr(advOut(a))} unsettled for ${days(a.date,TODAY)} days. <a href="#advances">Review</a>`));
   retDue.forEach(b=>{const due=ymd(new Date(parse(b.certOn).getTime()+b.retDays*864e5));alerts.push(`Retention ${inr(b.amount*(100-b.rel)/100)} on bill ${esc(b.no)} due ${dNice(due)} (green certificate received). <a href="#bills">Track</a>`)});
@@ -301,9 +301,9 @@ VIEWS.payroll=()=>{const ym=VIEWS.payroll.m||addM(TODAY.slice(0,7),-1);const run
   const T=k=>L.reduce((t,l)=>t+(l[k]||0),0);const un=L.reduce((t,l)=>t+l.un,0);const canEdit=role!=='sup';const future=ym>TODAY.slice(0,7);
   $('#main').innerHTML=head('Payroll',`Salary for ${monName(ym)} from attendance. Pay day: ${dNice(addM(ym,1)+'-'+pad(S.settings.payDay))}.`,`<button id="bank">Bank transfer file</button><button id="reg">Wage register</button><button id="pfesi">PF & ESI summary</button><button id="ecr">EPFO ECR file</button><button id="esic">ESIC upload</button><button id="tally">Tally journal</button>`)+
   `<div class="card noprint"><div class="row" style="justify-content:space-between"><div class="row"><label>Month<input type="month" id="pm" value="${ym}" max="${TODAY.slice(0,7)}"></label>
-   <span class="pill ${locked?'p-good':'p-warn'}" style="margin-bottom:10px">${locked?'Locked '+dNice(run.lockedOn)+' by '+esc(run.by):'Draft, recalculates from attendance'}</span></div>
-   <div class="row">${locked?`<button id="unlock" ${canEdit&&role==='owner'?'':'disabled title="Only an owner can unlock"'}>Unlock</button>`:`<button class="pri" id="lock" ${canEdit&&!future?'':'disabled'}>Approve & lock payroll</button>`}</div></div>
-   <p class="note">${locked?'Locked: figures and this month’s attendance are frozen; advance recoveries have been posted. An owner can unlock to correct.':'Draft: figures update whenever attendance changes. When the month is final, Approve & lock — this freezes attendance and posts advance recoveries.'}</p>
+   <span class="pill ${locked?'p-good':'p-warn'}" style="margin-bottom:10px">${locked?'Locked '+dNice(run.lockedOn)+' by '+esc(run.by):(run&&run.status==='review'?'Sent to owner for approval '+dNice(run.on)+' by '+esc(run.by):'Draft, recalculates from attendance')}</span></div>
+   <div class="row">${locked?`<button id="unlock" ${canEdit&&role==='owner'?'':'disabled title="Only an owner can unlock"'}>Unlock</button>`:(role==='owner'?`<button class="pri" id="lock" ${!future?'':'disabled'}>Approve & lock payroll</button>`:run&&run.status==='review'?`<span class="pill p-blue">Waiting for owner</span>`:`<button class="pri" id="sendrev" ${!future?'':'disabled'}>Send to owner for approval</button>`)}</div></div>
+   <p class="note">${locked?'Locked: figures and this month’s attendance are frozen; advance recoveries have been posted. An owner can unlock to correct.':'Draft: figures update whenever attendance changes. '+(role==='owner'?'When the month is final, Approve & lock — this freezes attendance and posts advance recoveries.':'When the month is final, send it to the owner, who approves and locks it.')}</p>
    ${!locked&&un?`<p class="note"><span class="pill p-warn">Check</span> ${un} worker-days in this month have no attendance and are treated as unpaid. <a href="#register">Open register</a></p>`:''}</div>
   <div class="grid"><div class="kpi"><span>Workers paid</span><b>${L.length}</b></div><div class="kpi"><span>Gross wages</span><b>${inr(T('gross'))}</b><small>incl. OT ${inr(T('otPay'))}</small></div>
    <div class="kpi"><span>Net pay to bank</span><b>${inr(T('net'))}</b><small>after PF, ESI, PT, advances</small></div><div class="kpi"><span>Total employer cost</span><b>${inr(T('erCost'))}</b><small>PF ${inr(T('erEPF')+T('erEPS')+T('edli')+T('adm'))} · ESI ${inr(T('erESI'))}</small></div></div>
@@ -313,6 +313,7 @@ VIEWS.payroll=()=>{const ym=VIEWS.payroll.m||addM(TODAY.slice(0,7),-1);const run
   <p class="note">PF = provident fund, ESI = state insurance (only for wages up to the ceiling), PT = professional tax, Advance = salary-advance recovery. Rates in use: PF ${S.settings.pfEE}% employee / ${S.settings.pfER}% employer on Basic+DA up to ${inr(S.settings.pfCeil)}; ESI ${S.settings.esiEE}% / ${S.settings.esiER}% when gross ≤ ${inr(S.settings.esiCeil)}; OT at ${S.settings.otMult}×. Change them in <a href="#setup">Rates & data</a>. Confirm with your CA before live use.</p></div>
   <div class="card"><h2>Employer cost by project and cost centre</h2>${ccTable(L)}</div>`;
   $('#pm').onchange=e=>{VIEWS.payroll.m=e.target.value||ym;route()};
+  const sr=$('#sendrev');sr&&(sr.onclick=()=>{S.runs[ym]={status:'review',on:TODAY,by:$('#role').selectedOptions[0].text};save();log(`Sent ${monName(ym)} payroll to owner for approval`);toast('Sent to owner for approval');route()});
   const lk=$('#lock');lk&&(lk.onclick=()=>ask(`Lock ${monName(ym)} payroll for ${L.length} workers, net ${inr(T('net'))}? Attendance for the month will be frozen and advance recoveries posted.`,()=>{S.runs[ym]={status:'locked',lockedOn:TODAY,by:$('#role').selectedOptions[0].text,lines:L};postRecoveries(ym,L);save();log(`Locked payroll ${monName(ym)}, net ${inr(T('net'))}`);toast('Payroll locked');route()},'Approve & lock'));
   const ul=$('#unlock');ul&&(ul.onclick=()=>ask(`Unlock ${monName(ym)} payroll? Advance recoveries from this run will be reversed and figures will recalculate.`,()=>{unpost(ym);delete S.runs[ym];save();log(`Unlocked payroll ${monName(ym)}`);toast('Payroll unlocked');route()},'Unlock'));
   document.querySelectorAll('[data-slip]').forEach(b=>b.onclick=()=>slip(L[b.dataset.slip],ym));
@@ -472,5 +473,6 @@ route();
 <script src="js/po.js"></script>
 <script src="js/requests.js"></script>
 <script src="js/insight.js"></script>
+<script src="js/roles.js"></script>
 </body>
 </html>
