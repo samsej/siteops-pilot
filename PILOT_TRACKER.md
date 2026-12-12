@@ -31,6 +31,19 @@
 | Google Sheet master lists | [SiteOps master lists](https://docs.google.com/spreadsheets/d/1Rd5S4snWNE48rxWdK9SYVQwTKAuiLY29MqTZi56iOtw/edit) holds Workers, Sites, Clients, Suppliers and Subcontractors, with dropdowns. The portal syncs it on open and on **Sync now** (Rates & data). Matches workers by Code and sites by Site code; new rows are added, removed workers are made inactive, bad rows are skipped and listed. Bank, IFSC, UAN and ESIC stay in the portal. Owner sets the link; office can sync | Owner (link), office (sync) | 12 Dec |
 | Setup | Editable statutory rates (owner only), cost centres, sites, activity log, backup and restore, reset to demo | Owner, office | 5 Dec |
 
+## Menu (12 Dec)
+
+Grouped by what people are trying to do; related screens share one menu item with tabs. Owner menu: 15 items (was 19).
+
+| Group | Items (tabs) |
+| --- | --- |
+| Home | Dashboard · Worker requests · Client approvals (client role only) |
+| Workers & pay | Attendance (Mark daily, Monthly register) · Payroll · Advances & expenses · Workers |
+| Sites & projects | Projects & BOQ · Daily progress · Snags (site issues) · Assets & tools |
+| Money | Client bills & POs (Bills & retention, Client POs received) · Buying & POs (Quotes & comparison, POs issued) · Subcontractors |
+| Reports (owner only) | Profit & loss · Quote estimator |
+| Settings | Settings & data (Rates & data, Sites & cost centres) |
+
 ## Roles and access (12 Dec)
 
 | Can do | Owner | Office / accounts | Supervisor | Client contact |
